@@ -1,6 +1,7 @@
 # This script contains the Julia code from the plotting.md documentation.
 # It is modified to save all plots referenced in the markdown file
-# to the docs/assets/ directory, allowing the documentation to be regenerated.
+# to the docs/src/assets/ directory, allowing the documentation to be regenerated.
+# Run it from the MacroModelling.jl folder, with this repository in docs/.
 
 ## Setup
 # using Revise

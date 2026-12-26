@@ -1,0 +1,34 @@
+name: Documentation
+
+# Checks that the documentation builds against the main branch of MacroModelling.jl.
+# The published documentation is built and deployed by the Documentation workflow
+# of MacroModelling.jl, which checks out this repository into its docs/ folder.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    env:
+      GKS_ENCODING: "utf8"
+      GKSwstype: "nul"
+      JULIA_NUM_THREADS: "auto"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: thorek1/MacroModelling.jl
+      - uses: actions/checkout@v7
+        with:
+          path: docs
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v3
+      - name: Install dependencies
+        run: julia --project=docs/ -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate()'
+      - name: Build
+        run: julia --project=docs/ docs/make.jl

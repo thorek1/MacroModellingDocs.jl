@@ -1,7 +1,7 @@
-# To build loacally:
+# To build locally, clone this repository into the docs/ folder of MacroModelling.jl
+# and run from the MacroModelling.jl folder:
 # using Pkg
 # Pkg.activate("docs/")
-# Pkg.develop(path=".")
 # Pkg.instantiate()
 
 using Documenter
