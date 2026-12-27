@@ -14,6 +14,19 @@ bib = CitationBibliography(
     style=:authoryear
 )
 
+# Parts of the doctest output that are not compared. Documenter applies a filter only
+# if it matches both the expected and the actual output.
+doctest_filters = [
+    # model setup messages (timings and model summary) before the result; can match nothing
+    r"\A(?:[^\n]* seconds\n|Model: [^\n]*\n(?:[^\n]*\n)*?Parameters: +\d+\n(?:Calibration\nequations: +\d+\n)?)*",
+    # numerical noise around zero
+    r"-?\b(?:0\.0\b|\d(?:\.\d+)?e-(?:[89]|\d\d)\b)" => "0.0",
+    # digits beyond the 10th decimal
+    r"(\.\d{10})\d+" => s"\1",
+    # column padding
+    r" +" => " ",
+]
+
 # doctest(MacroModelling, fix=true)
 
 makedocs(
@@ -21,6 +34,7 @@ makedocs(
     authors = "Thore Kockerols",
     doctest = true,
     # doctest = false,
+    doctestfilters = doctest_filters,
     # draft = true,
     format = Documenter.HTML(size_threshold = 204800*10),
     modules = [
