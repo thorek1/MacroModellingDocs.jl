@@ -88,6 +88,10 @@ The integrand `∂Ṽ(t · 𝟙) / ∂xᵢ` is a univariate polynomial in `t` of
 at most `k − 1`. Gauss–Legendre quadrature with `⌈k/2⌉` nodes integrates
 such a polynomial exactly: two nodes at second order, three at third order.
 
+The second-order variance decomposition and the shock decomposition use this
+path integral. The third-order variance decomposition applies the closed form
+above directly to the entries of the cumulant block (see below).
+
 This collapses the cost from `2ⁿᵉ` evaluations of `V` to at most
 `⌈k/2⌉ · nᵉ` evaluations of `∂Ṽ / ∂xᵢ` along the diagonal. The quadrature
 nodes and weights on `(0, 1)` are obtained from a Gauss–Legendre rule
@@ -117,7 +121,7 @@ outside `S` is implemented as a binary mask on the augmented shock vector
 exogenous-shock indices belong to `S` (see the docstring of
 [`get_variance_decomposition`](@ref)).
 
-### Continuous mask and its directional derivative
+### Second order: continuous mask and its directional derivative
 
 The multilinear extension corresponds to replacing the binary mask by a
 continuous one: the mask entry attached to an `ê`-component is the product
@@ -125,7 +129,7 @@ of the activation levels `xⱼ` over the unique base shocks the component
 mentions. Its derivative `ṁ = ∂m / ∂xᵢ` is sparse — only mask entries that
 mention shock `i` are non-zero.
 
-### Per node and per direction
+### Second order: per node and per direction
 
 For each Gauss–Legendre node `tₖ` on `(0, 1)` and each shock direction
 `i ∈ {1, …, nᵉ}`, the construction proceeds as follows:
@@ -136,7 +140,6 @@ For each Gauss–Legendre node `tₖ` on `(0, 1)` and each shock direction
    ```
    Ċ  =  ê · diag(ṁ) · Γ · diag(m) · êᵀ
        + ê · diag(m)  · Γ · diag(ṁ) · êᵀ
-       (+ cross terms involving the autocorrelation block Eᴸᶻ at third order)
    ```
    Sparsity of `Γ` and `ṁ` is preserved throughout; the right-hand side
    `Ċ` is kept sparse for the tangent Lyapunov solve.
@@ -151,22 +154,42 @@ For each Gauss–Legendre node `tₖ` on `(0, 1)` and each shock direction
    φᵢ(v)  +=  wₖ · diag( ŝ_to_y · Σ̇(tₖ, i) · ŝ_to_yᵀ  +  boundary terms )[v]
    ```
 
-The per-variable totals are divided by the unconditional variance from the
-standard moment routines to obtain shares.
+### Third order: weights on the cumulant block
+
+At third order, components of `ê` that mention different sets of shocks can be
+correlated, for example `εⱼ` and `εⱼ·εₖ²`. The product of their two masks is
+`xⱼ²·xₖ`, which is not multilinear, so the path integral over the product of
+masks would not return the Shapley value. The coalition value retains the
+entry `Γ[p, q]` only if all shocks in the union `U` of the shocks mentioned by
+the components `p` and `q` are active. By the closed form above, shock `i`
+receives `1/|U|` of this entry if `i ∈ U`, and nothing otherwise:
+
+```
+Γᵢ[p, q]  =  Γ[p, q] / |U_p ∪ U_q|   if i ∈ U_p ∪ U_q,   else 0
+```
+
+The autocorrelation block `Eᴸᶻ` receives the same weights, where only its rows
+mention shocks. One Lyapunov solve per shock with the resulting `Cᵢ` gives the
+allocation `φᵢ` exactly.
+
+---
+
+For both orders, the per-variable totals are divided by the unconditional
+variance from the standard moment routines to obtain shares.
 
 ### Cost
 
-| Order | Coefficient enumeration | Aumann–Shapley path integral |
+| Order | Coefficient enumeration | Implementation |
 |-------|--------------------------|------------------------------|
 | 2     | `C(nᵉ, 1) + C(nᵉ, 2)` Lyapunov solves | `2 · nᵉ` Lyapunov solves |
-| 3     | up to `Σ_{j ≤ 3} C(nᵉ, j)` Lyapunov solves | `3 · nᵉ` Lyapunov solves |
+| 3     | up to `Σ_{j ≤ 3} C(nᵉ, j)` Lyapunov solves | `nᵉ` Lyapunov solves |
 
 For `Smets_Wouters_2007` (`nᵉ = 7`) the second-order count is `14` versus
-`28`, and the third-order count is `21` versus up to `126`.
+`28`, and the third-order count is `7` versus up to `63`.
 
 ### Convergence safeguard
 
-The variance decomposition starts from the low-order Gauss–Legendre rule
+The second-order variance decomposition starts from the low-order Gauss–Legendre rule
 and reruns with one additional node up to a maximum of seven whenever the
 relative Shapley-efficiency closure error exceeds `1e-3`. The closure error
 is the maximum relative deviation of the row sums from one (efficiency:
@@ -278,8 +301,8 @@ of variable `v` at period `t` minus the `:Initial_values` contribution
 | Routine | [`get_variance_decomposition`](@ref) | [`get_shock_decomposition`](@ref) |
 | Coalition value `V(S)` | Unconditional variance under active set `S` | Fitted value at period `t` under active set `S` |
 | Cost per `V` evaluation | One Lyapunov solve | One vector recursion per period |
-| Quadrature work | `n_nodes · nᵉ` Lyapunov solves with shared `A` | `n_nodes · (nᵉ + 1) · T` plain matrix-vector products |
-| Quadrature error | Zero (integrand of degree ≤ `k − 1`) | Zero at `k = 2`; `O(1e-8)` split-only perturbation at `k = 3` |
+| Work | `n_nodes · nᵉ` (second order) or `nᵉ` (third order) Lyapunov solves with shared `A` | `n_nodes · (nᵉ + 1) · T` plain matrix-vector products |
+| Error | Zero | Zero at `k = 2`; `O(1e-8)` split-only perturbation at `k = 3` |
 
 ---
 
