@@ -550,6 +550,10 @@ plot_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99, shocks = :eps_
 plot_irf!(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.95, shocks = :eps_a)
 plot_irf!(Gali_2015_chapter_3_nonlinear, parameters = (:β => 0.97, :τ => 0.5), shocks = :eps_a, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :multi_params_irf)
 
+# Break points
+plot_irf(Gali_2015_chapter_3_nonlinear, parameters = (:β => 0.99, :τ => 0), shocks = :eps_a)
+plot_irf(Gali_2015_chapter_3_nonlinear, parameters = Dict(10 => :β => 0.97), shocks = :eps_a, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :break_point_irf)
+
 plot_irf(Gali_2015_chapter_3_nonlinear, parameters = [:β => 0.98, :τ => 0.25], shocks = :eps_a)
 
 params = get_parameters(Gali_2015_chapter_3_nonlinear, values = true)
