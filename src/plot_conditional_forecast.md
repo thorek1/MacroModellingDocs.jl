@@ -923,6 +923,24 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          parameters = param_vals)
 ```
 
+### Break points
+
+Parameters can also change at given periods of the forecast. To do so, provide the new parameter values by period, for example as a `Dict` from period to parameter values:
+
+```julia
+plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
+                          conditions_ka,
+                          parameters = Dict(10 => :β => 0.97))
+```
+
+![Gali 2015 conditional forecast - break point](../assets/cnd_fcst_break_point__Gali_2015_chapter_3_nonlinear__1.png)
+
+The parameters defined previously apply until period 9 and from period 10 onwards `β` is 0.97. The black line shows the relevant steady state, which steps to its new value in period 10. The shocks that fulfil the conditions of a period use the parameters of this period, and agents do not anticipate the change.
+
+With `conditions_in_levels = false` the conditions are deviations from the relevant steady state of the respective period. The forecast continues for `periods` periods after the last condition, shock, or break point. The parameter values of the model are the same before and after the call.
+
+The input formats are described in the section on [break points of IRFs](plot_irf.md#Break-points). The functions `get_conditional_forecast` and `plot_conditional_forecast!` accept break points in the same way.
+
 ## Conditions in levels
 
 Conditions are assumed to be in levels by default. They can also be provided in differences to the relevant steady state (non-stochastic or stochastic steady state).

@@ -2011,6 +2011,13 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          conditions_ka,
                          parameters = :β => 0.95,
                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_beta_95)
+
+# Break points
+get_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99)
+plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
+                          conditions_ka,
+                          parameters = Dict(10 => :β => 0.97),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_break_point)
                          
 
 plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
@@ -2709,6 +2716,14 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
 #                      parameters = param_vals,
 #                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_multi_params_3)
 
+
+# Break points
+get_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99)
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, parameters = Dict(20 => :β => 0.985))([:Y],:,:simulate)
+plot_model_estimates(Gali_2015_chapter_3_nonlinear,
+                     sim_data,
+                     parameters = Dict(20 => :β => 0.985),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_break_point)
 
 ## Plot Labels
 

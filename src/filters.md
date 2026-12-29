@@ -1141,6 +1141,32 @@ Cost, on the RBC test model with seven parameters:
 Reverse mode is therefore the default choice, and the gap widens with every parameter added.
 Forward mode remains available and is a useful independent check.
 
+## Break points
+
+The parameters can change at given periods of the sample. For the likelihood, provide a `Matrix` with the parameter values of one regime per column, and the periods (columns of the data) in which a new regime starts:
+
+```julia
+# regime 1 until period 39, regime 2 from period 40 onwards
+get_loglikelihood(model, data, hcat(parameters_1, parameters_2); break_points = [40])
+```
+
+Both sets of parameters can be estimated, because the function is differentiable with respect to all entries of the matrix (`ForwardDiff`, `Zygote`, `Mooncake`, and `Enzyme`). To estimate parameters which change and keep the others constant, build the matrix from the estimated parameters:
+
+```julia
+Turing.@model function break_point_model(data, model, position)
+    parameters ~ Turing.arraydist(prior_distributions)
+    value_after_break ~ Beta(0.5, 0.1, μσ = true)
+
+    parameters_after_break = [i == position ? value_after_break : parameters[i] for i in eachindex(parameters)]
+
+    Turing.@addlogprob! get_loglikelihood(model, data, hcat(parameters, parameters_after_break), break_points = [40])
+end
+```
+
+At a break point the steady state and the solution of the model change, and the state variables carry over their level. Agents do not anticipate the change. The Kalman filter shifts the mean of the state by the change of the steady state and keeps its covariance. The inversion filter shifts its state in the same way; with pruning, only the first order component shifts.
+
+Break points are available for the Kalman filter (first order solution) and for the inversion filter (all solution orders), also with missing data. The estimates of variables and shocks, and the shock decomposition, take break points in the `parameters` argument (see the section on [break points of model estimates](plot_model_estimates.md#Break-points)).
+
 ## The filter-free likelihood
 
 There is a fourth option that is not a `filter` value at all, because it does not filter: instead of integrating the shocks out, it treats them as **parameters** and asks you to supply them.
