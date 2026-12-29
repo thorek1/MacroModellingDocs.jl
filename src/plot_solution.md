@@ -6,7 +6,7 @@ The relevant steady state is plotted along with the mapping from the chosen past
 
 In the case of pruned higher order solutions there are as many (latent) state vectors as the perturbation order. The first and third order state vectors are the non-stochastic steady state and the second order state vector is the stochastic steady state. Deviations for the chosen state are only added to the first order state. The plot shows the mapping from `σ` standard deviations (first order) added to the first order non-stochastic steady state and the present variables. Note that there is no unique mapping from the "pruned" states and the "actual" reported state. Hence, the plots shown are just one realisation of infinitely many possible mappings.
 
-If the model contains occasionally binding constraints and `ignore_obc = false` they are enforced using shocks.
+If the model contains occasionally binding constraints and `ignore_obc = false` they are enforced (see the `obc_algorithm` argument).
 
 First, define and load a model:
 
@@ -478,7 +478,9 @@ plot_solution!(Gali_2015_chapter_3_obc, :A,
 
 ![Gali 2015 OBC solution - comparing with and without OBC](../assets/obc_ignore__Gali_2015_chapter_3_obc__A__2.png)
 
-The legend indicates which color corresponds to which `ignore_obc` value. The difference between the two can be noticed at the effective lower bound for `R`. For values of `A` where the effective lower bound is reached the shocks enforcing the lower bound act on the economy and the policy function changes for most other variables as well.
+The legend indicates which color corresponds to which `ignore_obc` value. The difference between the two can be noticed at the effective lower bound for `R`. For values of `A` where the effective lower bound is reached the policy function changes for most other variables as well.
+
+The `obc_algorithm` argument (default: `:piecewise`, type: `Symbol`) selects how the constraints are enforced. See [How the constraints are enforced](@ref).
 
 ## Plot Labels
 

@@ -964,6 +964,8 @@ plot_irf!(Gali_2015_chapter_3_obc,
 
 The legend indicates which color corresponds to which `ignore_obc` value. Note how the interest rate `R` hits the effective lower bound in periods 1-3 when OBC is enforced (blue line) but not when OBC is ignored (red line). The dynamics of other variables also change when OBC is enforced. Enforcing the OBC results in a deeper and longer recession. The length of the lower bound period depends on the size of the shock.
 
+The `obc_algorithm` argument (default: `:piecewise`, type: `Symbol`) selects how the constraints are enforced: `:piecewise` uses a piecewise perturbation solution of the order of `algorithm`, and `:anticipated_shocks` uses the smallest anticipated shocks that enforce the constraints. See [How the constraints are enforced](@ref).
+
 ## Generalized Impulse Response Functions
 
 The `generalised_irf` argument (default: `false`, type: `Bool`), when `true`, calculates generalized IRFs (GIRFs) instead of standard IRFs. GIRFs are computed by simulating the model with and without the shock, taking the difference, and averaging over multiple draws. GIRFs are particularly insightful for models solved to higher-order or models with occasionally binding constraints (OBC), because these non-linearities make them state-dependent. GIRFs then average out the state dependence and give an average IRF over the ergodic set of the model.
