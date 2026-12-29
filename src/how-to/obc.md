@@ -1,6 +1,6 @@
 # Occasionally Binding Constraints
 
-Occasionally binding constraints are a form of nonlinearity frequently used to model effects like the zero lower bound on interest rates, or borrowing constraints. Perturbation methods are not able to capture them as they are local approximations. Nonetheless, there are ways to combine the speed of perturbation solutions and the flexibility of occasionally binding constraints. `MacroModelling.jl` provides a convenient way to write down the constraints and enforces them automatically with a piecewise perturbation solution of order 1 to 3. The section [How the constraints are enforced](@ref) describes the method and the alternative with anticipated shocks.
+Occasionally binding constraints are a form of nonlinearity frequently used to model effects like the zero lower bound on interest rates, or borrowing constraints. Perturbation methods are not able to capture them as they are local approximations. Nonetheless, there are ways to combine the speed of perturbation solutions and the flexibility of occasionally binding constraints. `MacroModelling.jl` provides a convenient way to write down the constraints and enforces them automatically with a piecewise perturbation solution of order 1 to 3. The section [How the constraints are enforced](@ref) describes the method.
 
 This guide will demonstrate how to write down models containing occasionally binding constraints (e.g. effective lower bound and borrowing constraint), show some potential problems the user may encounter and how to overcome them, and go through some use cases.
 
@@ -10,14 +10,9 @@ Beyond the examples outlined in this guide there is a version of Smets and Woute
 
 ## How the constraints are enforced
 
-The argument `obc_algorithm` of `get_irf`, `simulate`, `plot_irf`, and `plot_solution` selects the method.
+The constraints are enforced with the method of Guerrieri and Iacoviello (2015, "OccBin") with perturbation policies of the order of the chosen `algorithm` (first to third order). Each constraint has two regimes: it binds or it does not. Agents expect a sequence of regimes, and the solution of the model holds after the last period in which the regimes differ from those of the steady state. The policies of the periods before follow backwards from there. The sequence is found when the expected path is on the correct side of every constraint in every period.
 
-- `:piecewise` (default) is the method of Guerrieri and Iacoviello (2015, "OccBin") with perturbation policies of the order of the chosen `algorithm`. Each constraint has two regimes: it binds or it does not. Agents expect a sequence of regimes, and the solution of the model holds after the last period in which a constraint binds. The policies of the periods before follow backwards from there. The sequence is found when the expected path is on the correct side of every constraint in every period.
-- `:anticipated_shocks` adds a series of anticipated shocks to the equation with the constraint, and finds the smallest shocks that enforce the constraint over the unconditional forecast.
-
-Both methods have the same solution at first order. At higher orders the anticipated shocks enter the solution only linearly, so that the solution is less accurate in periods in which a constraint binds. The piecewise solution has the accuracy of the chosen order, and it is much faster.
-
-In both cases the solution does not contain the risk that a constraint binds in the future if the expected path does not reach it.
+The solution does not contain the risk that a constraint binds in the future if the expected path does not reach it. At second and third order, there can be no solution if a constraint binds only weakly in the steady state: the effect of risk can then make the constraint slack in the steady state regime. Smaller shocks or a first order solution help in this case.
 
 ## Example: Effective lower bound on interest rates
 
@@ -84,7 +79,7 @@ using MacroModelling
 end
 ```
 
-In the background the system of equations is augmented by a series of anticipated shocks added to the equation containing the constraint (max/min operator). They are used with `obc_algorithm = :anticipated_shocks` and stay at zero otherwise. This explains the large number of auxiliary variables and shocks.
+In the background each argument of the constraint (max/min operator) is written as an auxiliary variable, which measures the distance to the constraint. This explains the two auxiliary variables per constraint.
 
 Next the parameters are defined including the new parameter defining the effective lower bound (which is set to 1, implementing a zero lower bound):
 
@@ -385,7 +380,7 @@ This model containing an occasionally binding constraint can be written in a ver
 end
 ```
 
-In the background the system of equations is augmented by a series of anticipated shocks added to the equation containing the constraint (max/min operator). They are used with `obc_algorithm = :anticipated_shocks` and stay at zero otherwise. This explains the large number of auxiliary variables and shocks.
+In the background each argument of the constraint (max/min operator) is written as an auxiliary variable, which measures the distance to the constraint. This explains the two auxiliary variables per constraint.
 
 Next the parameters are defined as usual:
 
