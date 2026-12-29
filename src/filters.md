@@ -1150,6 +1150,8 @@ The parameters can change at given periods of the sample. For the likelihood, pr
 get_loglikelihood(model, data, hcat(parameters_1, parameters_2); break_points = [40])
 ```
 
+The entries of `break_points` can also be dates or other labels of the periods in the data, e.g. `break_points = [Date(2008, 7, 1)]`. With a date, the new regime starts in the first period of the data at or after the date.
+
 Both sets of parameters can be estimated, because the function is differentiable with respect to all entries of the matrix (`ForwardDiff`, `Zygote`, `Mooncake`, and `Enzyme`). To estimate parameters which change and keep the others constant, build the matrix from the estimated parameters:
 
 ```julia
@@ -1163,9 +1165,15 @@ Turing.@model function break_point_model(data, model, position)
 end
 ```
 
-At a break point the steady state and the solution of the model change, and the state variables carry over their level. Agents do not anticipate the change. The Kalman filter shifts the mean of the state by the change of the steady state and keeps its covariance. The inversion filter shifts its state in the same way; with pruning, only the first order component shifts.
+At a break point the steady state and the solution of the model change, and the state variables carry over their level. Agents do not anticipate the change. The Kalman filter shifts the mean of the state by the change of the steady state and keeps its covariance. The inversion filter and the particle filters shift their states in the same way; with pruning, only the first order component shifts. The state of the quadratic and cubic Kalman filters also contains products of the states, which are affine in the state before the shift, so the shift is exact there as well.
 
-Break points are available for the Kalman filter (first order solution) and for the inversion filter (all solution orders), also with missing data. The estimates of variables and shocks, and the shock decomposition, take break points in the `parameters` argument (see the section on [break points of model estimates](plot_model_estimates.md#Break-points)).
+Break points are available for all filters, and all of them are differentiable except for the particle filters. The [filter-free likelihood](#The-filter-free-likelihood) takes break points in the same way, with the given shocks and the standard deviation of the measurement error after the matrix of parameter values:
+
+```julia
+get_loglikelihood(model, data, hcat(parameters_1, parameters_2), shocks, measurement_error_std; break_points = [40])
+```
+
+The estimates of variables and shocks, and the shock decomposition, take break points in the `parameters` argument (see the section on [break points of model estimates](plot_model_estimates.md#Break-points)).
 
 ## The filter-free likelihood
 

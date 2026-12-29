@@ -855,9 +855,25 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
 
 The parameters defined previously apply until period 19 and from period 20 onwards `β` is 0.985. All values are relative to the relevant steady state before the first break point. The shock decomposition has one more component, `Break points`, which is the path of the model without shocks. The contribution of a shock is the difference between the paths with and without this shock. The forecast uses the parameters of the last period of the sample. With `shock_decomposition = false`, the black line shows the relevant steady state, which steps to its new value at the break point.
 
-The input formats are described in the section on [break points of IRFs](plot_irf.md#Break-points). Agents do not anticipate the change, and the parameter values of the model are the same before and after the call.
+If the periods of the data have dates as labels, the break points can be dates as well. The new values apply from the first period of the data at or after the date:
 
-Break points are available for the inversion filter (without warmup iterations) and for the Kalman smoother (`smooth = true`), but not with `marginal_contribution = true`. The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept break points in the same way.
+```julia
+using Dates
+
+dates = Date(2000, 1, 1) .+ Month.(3 .* (0:size(sim_data, 2) - 1))
+
+dated_data = KeyedArray(collect(sim_data), Variables = [:Y], Quarters = dates)
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear,
+                     dated_data,
+                     parameters = Dict(Date(2004, 10, 1) => :β => 0.985))
+```
+
+A `KeyedArray` with parameters in rows and periods in columns can use any labels of the periods in the data (e.g. `"2004Q4"`). Integers always count the columns of the data.
+
+The other input formats are described in the section on [break points of IRFs](plot_irf.md#Break-points). Agents do not anticipate the change, and the parameter values of the model are the same before and after the call.
+
+Break points are available for all filters and their options (e.g. `smooth`, `warmup_iterations`, or `measurement_error`). With `marginal_contribution = true` (pruned solutions) each shock contribution includes its share of the nonlinearities. The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept break points in the same way.
 
 ## Plot Labels
 
