@@ -142,7 +142,7 @@ plot_fevd(Smets_Wouters_2007_linear, periods = 12)
 
 ## Variables to Plot
 
-The `variables` argument (default: `:all`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all_excluding_obc` includes all variables except those related to occasionally binding constraints. `:all` includes all variables.
+The `variables` argument (default: `:all`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all` includes all variables.
 
 Specific variables can be selected to plot. The following example selects output `Y`, consumption `c`, investment `inve`, inflation `pinf`, wages `w`, and labor `lab` using a `Vector` of `Symbol`s:
 
@@ -199,13 +199,6 @@ plot_fevd(Smets_Wouters_2007_linear,
     variables = :all_excluding_auxiliary_and_obc)
 ```
 
-`:all_excluding_obc` plots all variables except those used to enforce occasionally binding constraints (OBC).
-
-```julia
-plot_fevd(Smets_Wouters_2007_linear,
-    variables = :all_excluding_obc)
-```
-
 To see auxiliary variables, use a model that defines them. The `FS2000` model can be used:
 
 ```julia
@@ -241,11 +234,11 @@ end
 end
 ```
 
-Since both `c` and `P` appear in `t+2`, they generate auxiliary variables in the model. Plotting the policy functions for all variables excluding OBC-related ones means auxiliary variables are shown (same for the default `:all` option since there are no OBCs in this model):
+Since both `c` and `P` appear in `t+2`, they generate auxiliary variables in the model. The default option `:all` shows them:
 
 ```julia
 plot_fevd(FS2000,
-    variables = :all_excluding_obc)
+    variables = :all)
 ```
 
 ![FS2000 FEVD - including auxiliary variables](../assets/aux__FS2000__1.png)
