@@ -375,7 +375,7 @@ This shows that the pruned third-order solution changes the dynamics while maint
 
 ## Shocks
 
-The `shocks` argument (default: `:all_excluding_obc`) determines which IRFs to calculate. Shock names can be specified as either a `Symbol` or `String` (e.g., `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. `:simulate` triggers random draws of all shocks (excluding those related to occasionally binding constraints). `:all_excluding_obc` includes all shocks except OBC-related ones. `:all` also includes the OBC related shocks. A series of shocks can be passed using either a `Matrix{Float64}` or a `KeyedArray{Float64}`, with shocks (`Symbol` or `String`) in rows and periods in columns. The `KeyedArray` type is provided by the AxisKeys package. The simulation length equals the input length in the period dimension plus the number of periods specified in the `periods` argument. When using a `KeyedArray{Float64}`, ensure that rows are named with valid shock names of type `Symbol` or `String`. Any shocks not part of the model will trigger a warning. `:none` in combination with an `initial_state` can be used for deterministic simulations.
+The `shocks` argument (default: `:all`) determines which IRFs to calculate. Shock names can be specified as either a `Symbol` or `String` (e.g., `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. `:simulate` triggers random draws of all shocks. `:all` includes all shocks. A series of shocks can be passed using either a `Matrix{Float64}` or a `KeyedArray{Float64}`, with shocks (`Symbol` or `String`) in rows and periods in columns. The `KeyedArray` type is provided by the AxisKeys package. The simulation length equals the input length in the period dimension plus the number of periods specified in the `periods` argument. When using a `KeyedArray{Float64}`, ensure that rows are named with valid shock names of type `Symbol` or `String`. Any shocks not part of the model will trigger a warning. `:none` in combination with an `initial_state` can be used for deterministic simulations.
 
 Individual shocks can be called by name:
 
@@ -420,23 +420,16 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
 
 Then there are some predefined options:
 
-`:all_excluding_obc` (default) plots all shocks not used to enforce occasionally binding constraints (OBC).
-
-```julia
-plot_irf(Gali_2015_chapter_3_nonlinear,
-    shocks = :all_excluding_obc)
-```
-
-![Gali 2015 IRF - eps_nu shock](../assets/all_ex_obc_irf__Gali_2015_chapter_3_nonlinear__eps_nu__1.png)
-
-`:all` plots all shocks including the OBC related ones.
+`:all` (default) plots all shocks.
 
 ```julia
 plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :all)
 ```
 
-`:simulate` triggers random draws of all shocks (excluding OBC-related shocks). The seed can be set to get reproducible results (e.g. `import Random; Random.seed!(10)`).
+![Gali 2015 IRF - eps_nu shock](../assets/all_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_nu__1.png)
+
+`:simulate` triggers random draws of all shocks. The seed can be set to get reproducible results (e.g. `import Random; Random.seed!(10)`).
 
 Alternatively, the `plot_simulation` function can be used as a convenient wrapper. This is equivalent to calling `plot_irf` with `shocks = :simulate` and `periods = 100`.
 
@@ -645,7 +638,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
 
 ## Variables to Plot
 
-The `variables` argument (default: `:all_excluding_obc`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all_excluding_obc` includes all variables except those related to occasionally binding constraints. `:all` includes all variables.
+The `variables` argument (default: `:all_excluding_auxiliary_and_obc`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all` includes all variables.
 
 Specific variables can be selected to plot. The following example selects only output (`Y`) and inflation (`Pi`) using a `Vector` of `Symbol`s:
 
@@ -701,13 +694,6 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     variables = :all_excluding_auxiliary_and_obc)
 ```
 
-`:all_excluding_obc` plots all variables except those used to enforce occasionally binding constraints (OBC).
-
-```julia
-plot_irf(Gali_2015_chapter_3_nonlinear,
-    variables = :all_excluding_obc)
-```
-
 To see auxiliary variables, use a model that defines them. The FS2000 model can be used:
 
 ```julia
@@ -747,7 +733,7 @@ Since both `c` and `P` appear in t+2, they generate auxiliary variables in the m
 
 ```julia
 plot_irf(FS2000, 
-    variables = :all_excluding_obc)
+    variables = :all)
 ```
 
 ![FS2000 IRF - e_a shock with auxiliary variables](../assets/with_aux_vars_irf__FS2000__e_a__1.png)
@@ -821,11 +807,11 @@ Note that with the `eps_z` shock, the interest rate `R` hits the effective lower
 
 ![Gali 2015 OBC IRF - eps_z shock hitting lower bound](../assets/with_obc_vars_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
-The effective lower bound is enforced using shocks to the equation containing the `max` statement. See the documentation for details on constructing occasionally binding constraints. For this specific model, examine the equations the parser generated to enforce the OBC:
+Each argument of the `max` statement is an auxiliary variable, which measures the distance to the effective lower bound. See [How the constraints are enforced](@ref). For this specific model, examine the equations the parser generated to enforce the OBC:
 
 ```julia
 get_equations(Gali_2015_chapter_3_obc)
-# 68-element Vector{String}:
+# 25-element Vector{String}:
 #  "W_real[0] = C[0] ^ σ * N[0] ^ φ"
 #  "Q[0] = ((β * (C[1] / C[0]) ^ -σ * Z[1]) / Z[0]) / Pi[1]"
 #  "R[0] = 1 / Q[0]"
@@ -833,11 +819,11 @@ get_equations(Gali_2015_chapter_3_obc)
 #  "R[0] = Pi[1] * realinterest[0]"
 #  "χᵒᵇᶜ⁺ꜝ¹ꜝˡ[0] = R̄ - R[0]"
 #  ⋮
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁶⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁵⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽⁴⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁷⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁶⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽³⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁸⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁷⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽²⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁹⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁸⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽¹⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻⁴⁰⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁹⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽⁰⁾[x]"
+#  "log_N[0] = log(N[0])"
+#  "pi_ann[0] = 4 * log(Pi[0])"
+#  "i_ann[0] = 4 * log(R[0])"
+#  "r_real_ann[0] = 4 * log(realinterest[0])"
+#  "M_real[0] = Y[0] / R[0] ^ η"
 ```
 
 ## Parameter Values

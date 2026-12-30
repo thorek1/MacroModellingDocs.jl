@@ -384,7 +384,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear, shocks = "eps_a")
 plot_irf(Gali_2015_chapter_3_nonlinear, shocks = [:eps_a, :eps_z], save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :multi_shocks_irf)
 plot_irf(Gali_2015_chapter_3_nonlinear, shocks = (:eps_a, :eps_z))
 plot_irf(Gali_2015_chapter_3_nonlinear, shocks = [:eps_a :eps_z])
-plot_irf(Gali_2015_chapter_3_nonlinear, shocks = :all_excluding_obc, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :all_ex_obc_irf)
+plot_irf(Gali_2015_chapter_3_nonlinear, shocks = :all, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :all_shocks_irf)
 plot_irf(Gali_2015_chapter_3_nonlinear, shocks = :all)
 plot_irf(Gali_2015_chapter_3_nonlinear, shocks = :simulate, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :simulated_irf)
 
@@ -483,7 +483,7 @@ end
     z_e_m   = 0.008862
 end
 
-plot_irf(FS2000, variables = :all_excluding_obc, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :with_aux_vars_irf)
+plot_irf(FS2000, variables = :all, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :with_aux_vars_irf)
 
 @model Gali_2015_chapter_3_obc begin
 	W_real[0] = C[0] ^ σ * N[0] ^ φ
@@ -933,7 +933,7 @@ end
 
 
 plot_solution(FS2000, :k,
-	variables = :all_excluding_obc,
+	variables = :all,
 	save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :aux)
 
 
@@ -1421,7 +1421,7 @@ end
 end
 
 plot_fevd(FS2000,
-	variables = :all_excluding_obc,
+	variables = :all,
 	save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :aux)
 
 
@@ -1934,8 +1934,8 @@ conditions_ka[3,3] = 1.0
 
 plot_conditional_forecast(FS2000,
                          conditions_ka,
-                         variables = :all_excluding_obc,
-    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_all_excluding_obc)
+                         variables = :all,
+    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_aux)
     
     
 @model Gali_2015_chapter_3_obc begin
@@ -2528,7 +2528,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      
 plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      sim_data,
-                     variables = :all_excluding_obc)
+                     variables = :all)
                      
 @model FS2000 begin
     dA[0] = exp(gam + z_e_a  *  e_a[x])
@@ -2564,11 +2564,11 @@ end
 sim_data_FS2000 = simulate(FS2000)([:y],:,:simulate)
 plot_model_estimates(FS2000,
                      sim_data_FS2000,
-                     variables = :all_excluding_obc,
-                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_all_excluding_obc)
+                     variables = :all,
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_aux)
 
 
-# ![FS2000 conditional forecast - e_a shock with auxiliary variables](../assets/cnd_fcst_all_excluding_obc__FS2000__1.png)
+# ![FS2000 conditional forecast - e_a shock with auxiliary variables](../assets/cnd_fcst_aux__FS2000__1.png)
 
 @model Gali_2015_chapter_3_obc begin
     W_real[0] = C[0] ^ σ * N[0] ^ φ

@@ -1,12 +1,18 @@
 # Occasionally Binding Constraints
 
-Occasionally binding constraints are a form of nonlinearity frequently used to model effects like the zero lower bound on interest rates, or borrowing constraints. Perturbation methods are not able to capture them as they are local approximations. Nonetheless, there are ways to combine the speed of perturbation solutions and the flexibility of occasionally binding constraints. `MacroModelling.jl` provides a convenient way to write down the constraints and automatically enforces the constraint equation with shocks. More specifically, the constraint equation is enforced for each periods unconditional forecast (default forecast horizon of 40 periods) by constraint equation specific anticipated shocks, while minimising the shock size.
+Occasionally binding constraints are a form of nonlinearity frequently used to model effects like the zero lower bound on interest rates, or borrowing constraints. Perturbation methods are not able to capture them as they are local approximations. Nonetheless, there are ways to combine the speed of perturbation solutions and the flexibility of occasionally binding constraints. `MacroModelling.jl` provides a convenient way to write down the constraints and enforces them automatically with a piecewise perturbation solution of order 1 to 3. The section [How the constraints are enforced](@ref) describes the method.
 
 This guide will demonstrate how to write down models containing occasionally binding constraints (e.g. effective lower bound and borrowing constraint), show some potential problems the user may encounter and how to overcome them, and go through some use cases.
 
-Common problems that may occur are that no perturbation solution is found, or that the algorithm cannot find a combination of shocks which enforce the constraint equation. The former has to do with the fact that occasionally binding constraints can give rise to more than one steady state but only one is suitable for a perturbation solution. The latter has to do with the dynamics of the model and the fact that a finite amount of shocks is used to enforce the constraint equation.
+Common problems that may occur are that no perturbation solution is found, or that the algorithm cannot find a path which respects the constraint equation. The former has to do with the fact that occasionally binding constraints can give rise to more than one steady state but only one is suitable for a perturbation solution. The latter has to do with the dynamics of the model and the fact that the constraint must stop binding within a finite number of periods.
 
 Beyond the examples outlined in this guide there is a version of Smets and Wouters (2003) with the ELB in the models folder (filename: `SW03_obc.jl`).
+
+## How the constraints are enforced
+
+The constraints are enforced with the method of Guerrieri and Iacoviello (2015, "OccBin") with perturbation policies of the order of the chosen `algorithm` (first to third order). Each constraint has two regimes: it binds or it does not. Agents expect a sequence of regimes, and the solution of the model holds after the last period in which the regimes differ from those of the steady state. The policies of the periods before follow backwards from there. The sequence is found when the expected path is on the correct side of every constraint in every period.
+
+The solution does not contain the risk that a constraint binds in the future if the expected path does not reach it. At second and third order, there can be no solution if a constraint binds only weakly in the steady state: the effect of risk can then make the constraint slack in the steady state regime. Smaller shocks or a first order solution help in this case.
 
 ## Example: Effective lower bound on interest rates
 
@@ -73,7 +79,7 @@ using MacroModelling
 end
 ```
 
-In the background the system of equations is augmented by a series of anticipated shocks added to the equation containing the constraint (max/min operator). This explains the large number of auxiliary variables and shocks.
+In the background each argument of the constraint (max/min operator) is written as an auxiliary variable, which measures the distance to the constraint. This explains the two auxiliary variables per constraint.
 
 Next the parameters are defined including the new parameter defining the effective lower bound (which is set to 1, implementing a zero lower bound):
 
@@ -246,7 +252,7 @@ plot_simulations(Gali_2015_chapter_3_obc)
 
 ![Simulation_elb](../assets/sim_obc__Gali_2015_chapter_3_obc__simulation__1.png)
 
-In the background an optimisation problem is set up to find the smallest shocks in magnitude which enforce the equation containing the occasionally binding constraint over the unconditional forecast horizon (default 40 periods) at each period of the simulation. The plots show multiple spells of a binding effective lower bound and many other variables are skewed as a result of the nonlinearity. It can happen that it is not possible to find a combination of shocks which enforce the occasionally binding constraint equation. In this case one solution can be to make the horizon larger over which the algorithm tries to enforce the equation. This can be done by setting the parameter at the beginning of the `@model` section: `@model Gali_2015_chapter_3_obc max_obc_horizon = 60 begin ... end`.
+In the background the periods in which the constraint is expected to bind are determined at each period of the simulation. The constraint is checked on the expected path up to 40 periods after the last period in which it binds. The plots show multiple spells of a binding effective lower bound and many other variables are skewed as a result of the nonlinearity. It can happen that no path respects the occasionally binding constraint equation. In this case a warning gives the period, and the response stops there.
 
 Next the effective lower bound will be changed to `0.99` and plotted once more:
 
@@ -374,7 +380,7 @@ This model containing an occasionally binding constraint can be written in a ver
 end
 ```
 
-In the background the system of equations is augmented by a series of anticipated shocks added to the equation containing the constraint (max/min operator). This explains the large number of auxiliary variables and shocks.
+In the background each argument of the constraint (max/min operator) is written as an auxiliary variable, which measures the distance to the constraint. This explains the two auxiliary variables per constraint.
 
 Next the parameters are defined as usual:
 
