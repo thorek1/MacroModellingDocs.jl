@@ -334,7 +334,7 @@ The shock path is a matrix with one row per shock, in the order of `get_shocks`,
 !!! warning "Use the same algorithm as in the estimation"
     The filter-free `get_loglikelihood` method uses `algorithm = :second_order` by default, while `plot_model_estimates` uses `:first_order`. Always set `algorithm` and `parameters` to the values used in the estimation. Otherwise the plot shows a different solution than the one that was estimated.
 
-The next positional argument, `measurement_error_std`, adds a transparent band of plus and minus one standard deviation of the measurement error around the data. It can be a scalar, a vector with one entry per observable, or a matrix with one row per observable and one column per period. The observables are in alphabetical order.
+The next positional argument, `measurement_error_std`, adds a transparent band of plus and minus one standard deviation of the measurement error around the data, with dashed lines at its edges. It can be a scalar, a vector with one entry per observable, or a matrix with one row per observable and one column per period. The observables are in alphabetical order.
 
 The [estimation tutorial](tutorials/estimation.md#Filter-free-estimation) shows the full workflow, from the sampler to the plot. In the following shorter example the smoothed shocks take the place of the posterior mean, and the data contains measurement error:
 
