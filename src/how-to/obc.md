@@ -252,7 +252,7 @@ plot_simulations(Gali_2015_chapter_3_obc)
 
 ![Simulation_elb](../assets/sim_obc__Gali_2015_chapter_3_obc__simulation__1.png)
 
-In the background the periods in which the constraint is expected to bind are determined over the unconditional forecast horizon (default 40 periods) at each period of the simulation. The plots show multiple spells of a binding effective lower bound and many other variables are skewed as a result of the nonlinearity. It can happen that no path respects the occasionally binding constraint equation. In this case one solution can be to make the horizon larger over which the algorithm tries to enforce the equation. This can be done by setting the parameter at the beginning of the `@model` section: `@model Gali_2015_chapter_3_obc max_obc_horizon = 60 begin ... end`.
+In the background the periods in which the constraint is expected to bind are determined at each period of the simulation. The constraint is checked on the expected path up to 40 periods after the last period in which it binds. The plots show multiple spells of a binding effective lower bound and many other variables are skewed as a result of the nonlinearity. It can happen that no path respects the occasionally binding constraint equation. In this case a warning gives the period, and the response stops there.
 
 Next the effective lower bound will be changed to `0.99` and plotted once more:
 

@@ -615,7 +615,7 @@ The x-axis adjusts to 50 periods, with the first plot ending after 23 periods an
 
 ## Variables to Plot
 
-The `variables` argument (default: `:all_excluding_obc`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all_excluding_obc` includes all variables except those related to occasionally binding constraints. `:all` includes all variables.
+The `variables` argument (default: `:all`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all` includes all variables.
 
 Specific variables can be selected to plot. The following example selects only output (`Y`) and inflation (`Pi`) using a `Vector` of `Symbol`s:
 
@@ -686,14 +686,6 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          variables = :all_excluding_auxiliary_and_obc)
 ```
 
-`:all_excluding_obc` plots all variables except those used to enforce occasionally binding constraints (OBC).
-
-```julia
-plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
-                         conditions_ka,
-                         variables = :all_excluding_obc)
-```
-
 To see auxiliary variables, use a model that defines them. The FS2000 model can be used:
 
 ```julia
@@ -741,10 +733,10 @@ conditions_ka[3,3] = 1.0
 
 plot_conditional_forecast(FS2000,
                          conditions_ka,
-                         variables = :all_excluding_obc)
+                         variables = :all)
 ```
 
-![FS2000 conditional forecast - e_a shock with auxiliary variables](../assets/cnd_fcst_all_excluding_obc__FS2000__1.png)
+![FS2000 conditional forecast - e_a shock with auxiliary variables](../assets/cnd_fcst_aux__FS2000__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in t+1 as expected in t.
 
