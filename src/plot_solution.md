@@ -6,7 +6,7 @@ The relevant steady state is plotted along with the mapping from the chosen past
 
 In the case of pruned higher order solutions there are as many (latent) state vectors as the perturbation order. The first and third order state vectors are the non-stochastic steady state and the second order state vector is the stochastic steady state. Deviations for the chosen state are only added to the first order state. The plot shows the mapping from `σ` standard deviations (first order) added to the first order non-stochastic steady state and the present variables. Note that there is no unique mapping from the "pruned" states and the "actual" reported state. Hence, the plots shown are just one realisation of infinitely many possible mappings.
 
-If the model contains occasionally binding constraints and `ignore_obc = false` they are enforced using shocks.
+If the model contains occasionally binding constraints and `ignore_obc = false` they are enforced with a piecewise perturbation solution. See [How the constraints are enforced](@ref).
 
 First, define and load a model:
 
@@ -126,7 +126,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, "A") # Using String
 
 ## Variables to Plot
 
-The `variables` argument (default: `:all`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all_excluding_obc` includes all variables except those related to occasionally binding constraints. `:all` includes all variables.
+The `variables` argument (default: `:all`) specifies for which variables to show results. Variable names can be specified as either a `Symbol` or `String` (e.g. `:y` or `"y"`), or `Tuple`, `Matrix` or `Vector` of `String` or `Symbol`. Any variables not part of the model will trigger a warning. `:all_excluding_auxiliary_and_obc` includes all variables except auxiliary variables and those related to occasionally binding constraints (OBC). `:all` includes all variables.
 
 Specific variables can be selected to plot. The following example selects only output (`Y`) and inflation (`Pi`) using a `Vector` of `Symbol`s:
 
@@ -182,13 +182,6 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     variables = :all_excluding_auxiliary_and_obc)
 ```
 
-`:all_excluding_obc` plots all variables except those used to enforce occasionally binding constraints (OBC).
-
-```julia
-plot_solution(Gali_2015_chapter_3_nonlinear, :A,
-    variables = :all_excluding_obc)
-```
-
 To see auxiliary variables, use a model that defines them. The `FS2000` model can be used:
 
 ```julia
@@ -224,11 +217,11 @@ end
 end
 ```
 
-Since both `c` and `P` appear in `t+2`, they generate auxiliary variables in the model. Plotting the policy functions for all variables excluding OBC-related ones means auxiliary variables are shown (same for the default `:all` option since there are no OBCs in this model):
+Since both `c` and `P` appear in `t+2`, they generate auxiliary variables in the model. The default option `:all` shows them:
 
 ```julia
 plot_solution(FS2000, :k,
-    variables = :all_excluding_obc)
+    variables = :all)
 ```
 
 ![FS2000 solution - including auxiliary variables](../assets/aux__FS2000__k__1.png)
@@ -301,11 +294,11 @@ Note that high values of `A` in the previous period lead to low values of the no
 
 ![Gali 2015 OBC solution - OBC-related variables](../assets/obc_variables__Gali_2015_chapter_3_obc__A__4.png)
 
-The effective lower bound is enforced using shocks to the equation containing the `max` statement. See the documentation for details on constructing occasionally binding constraints. For this specific model, examine the equations the parser generated to enforce the OBC:
+Each argument of the `max` statement is an auxiliary variable, which measures the distance to the effective lower bound. See [How the constraints are enforced](@ref). For this specific model, examine the equations the parser generated to enforce the OBC:
 
 ```julia
 get_equations(Gali_2015_chapter_3_obc)
-# 68-element Vector{String}:
+# 25-element Vector{String}:
 #  "W_real[0] = C[0] ^ σ * N[0] ^ φ"
 #  "Q[0] = ((β * (C[1] / C[0]) ^ -σ * Z[1]) / Z[0]) / Pi[1]"
 #  "R[0] = 1 / Q[0]"
@@ -313,11 +306,11 @@ get_equations(Gali_2015_chapter_3_obc)
 #  "R[0] = Pi[1] * realinterest[0]"
 #  "χᵒᵇᶜ⁺ꜝ¹ꜝˡ[0] = R̄ - R[0]"
 #  ⋮
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁶⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁵⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽⁴⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁷⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁶⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽³⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁸⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁷⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽²⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁹⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁸⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽¹⁾[x]"
-#  "ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻⁴⁰⁾[0] = ϵᵒᵇᶜ⁺ꜝ¹ꜝᴸ⁽⁻³⁹⁾[-1] + activeᵒᵇᶜshocks * ϵᵒᵇᶜ⁺ꜝ¹ꜝ⁽⁰⁾[x]"
+#  "log_N[0] = log(N[0])"
+#  "pi_ann[0] = 4 * log(Pi[0])"
+#  "i_ann[0] = 4 * log(R[0])"
+#  "r_real_ann[0] = 4 * log(realinterest[0])"
+#  "M_real[0] = Y[0] / R[0] ^ η"
 ```
 
 ## Solution Algorithm
@@ -478,7 +471,7 @@ plot_solution!(Gali_2015_chapter_3_obc, :A,
 
 ![Gali 2015 OBC solution - comparing with and without OBC](../assets/obc_ignore__Gali_2015_chapter_3_obc__A__2.png)
 
-The legend indicates which color corresponds to which `ignore_obc` value. The difference between the two can be noticed at the effective lower bound for `R`. For values of `A` where the effective lower bound is reached the shocks enforcing the lower bound act on the economy and the policy function changes for most other variables as well.
+The legend indicates which color corresponds to which `ignore_obc` value. The difference between the two can be noticed at the effective lower bound for `R`. For values of `A` where the effective lower bound is reached the policy function changes for most other variables as well.
 
 ## Plot Labels
 
