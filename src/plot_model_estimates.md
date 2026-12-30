@@ -331,9 +331,12 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
 
 The shock path is a matrix with one row per shock, in the order of `get_shocks`, and one column per data period. If `warmup_iterations` is larger than 1, the matrix starts with `warmup_iterations - 1` additional columns. The optional keyword argument `initial_state` sets the state before the first shock. These are the same conventions as for the filter-free `get_loglikelihood` method.
 
+!!! warning "Use the same algorithm as in the estimation"
+    The filter-free `get_loglikelihood` method uses `algorithm = :second_order` by default, while `plot_model_estimates` uses `:first_order`. Always set `algorithm` and `parameters` to the values used in the estimation. Otherwise the plot shows a different solution than the one that was estimated.
+
 The next positional argument, `measurement_error_std`, adds a transparent band of plus and minus one standard deviation of the measurement error around the data. It can be a scalar, a vector with one entry per observable, or a matrix with one row per observable and one column per period. The observables are in alphabetical order.
 
-In the following example the smoothed shocks take the place of the posterior mean, and the data contains measurement error:
+The [estimation tutorial](tutorials/estimation.md#Filter-free-estimation) shows the full workflow, from the sampler to the plot. In the following shorter example the smoothed shocks take the place of the posterior mean, and the data contains measurement error:
 
 ```julia
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
@@ -354,6 +357,14 @@ The `FF` in the title stands for filter-free. The shock decomposition is availab
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data)
 
 plot_model_estimates!(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.005)
+```
+
+The numbers behind the plot are available as well. `get_estimated_variables`, `get_estimated_shocks`, `get_model_estimates`, and `get_shock_decomposition` accept the shock path in the same position:
+
+```julia
+get_estimated_variables(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
+
+get_shock_decomposition(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
 ```
 
 The band does not need a shock path. With a filter it can be added with the keyword argument `measurement_error_std`. Note that `measurement_error_std` is a standard deviation and only affects the plot, while `measurement_error` is a variance and an input to the filter.
