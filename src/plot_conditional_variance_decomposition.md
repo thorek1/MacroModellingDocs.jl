@@ -124,7 +124,7 @@ Calling the conditional variance decomposition plot function:
 plot_conditional_variance_decomposition(Smets_Wouters_2007_linear)
 ```
 
-![Smets and Wouters 2007 FEVD](../assets/fevd__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD](assets/fevd__Smets_Wouters_2007_linear__2.png)
 
 This creates conditional variance decomposition plots showing the contribution of each shock to the forecast error variance of each variable across different forecast horizons.
 
@@ -145,7 +145,7 @@ The `periods` argument (default: `40`, type: `Int`) specifies the number of fore
 plot_fevd(Smets_Wouters_2007_linear, periods = 12)
 ```
 
-![Smets and Wouters 2007 FEVD - 12 periods](../assets/short_period__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - 12 periods](assets/short_period__Smets_Wouters_2007_linear__2.png)
 
 ## Variables to Plot
 
@@ -158,7 +158,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     variables = [:inve, :c, :y, :pinf, :w, :lab])
 ```
 
-![Smets and Wouters 2007 FEVD - selected variables](../assets/var_select__Smets_Wouters_2007_linear__1.png)
+![Smets and Wouters 2007 FEVD - selected variables](assets/var_select__Smets_Wouters_2007_linear__1.png)
 
 The plot now displays only one plot with the six selected variables (sorted alphabetically).
 
@@ -248,7 +248,7 @@ plot_fevd(FS2000,
     variables = :all)
 ```
 
-![FS2000 FEVD - including auxiliary variables](../assets/aux__FS2000__1.png)
+![FS2000 FEVD - including auxiliary variables](assets/aux__FS2000__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in `t+1` as expected in `t`.
 
@@ -269,7 +269,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     parameters = :z_eg => 1)
 ```
 
-![Smets and Wouters 2007 FEVD - different parameter values](../assets/param_change__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - different parameter values](assets/param_change__Smets_Wouters_2007_linear__2.png)
 
 The shock contributions changed as a result of changing the shock standard deviation.
 
@@ -280,7 +280,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     parameters = (:z_eg => 1.5, :crpi => 1.75))
 ```
 
-![Smets and Wouters 2007 FEVD - multiple parameter changes](../assets/param_change_2__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - multiple parameter changes](assets/param_change_2__Smets_Wouters_2007_linear__2.png)
 
 A `Vector` of `Pair`s can also be used:
 
@@ -328,7 +328,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     plot_attributes = Dict(:palette => ec_color_palette))
 ```
 
-![Smets and Wouters 2007 FEVD - custom color palette](../assets/color_palette__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - custom color palette](assets/color_palette__Smets_Wouters_2007_linear__2.png)
 
 The colors of the shock contributions now follow the custom color palette.
 
@@ -339,7 +339,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     plot_attributes = Dict(:fontfamily => "computer modern"))
 ```
 
-![Smets and Wouters 2007 FEVD - custom font](../assets/font_family__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - custom font](assets/font_family__Smets_Wouters_2007_linear__2.png)
 
 All text in the plot now uses the Computer Modern font. Note that font rendering inherits the constraints of the plotting backend (GR in this case).
 
@@ -350,7 +350,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     plot_attributes = Dict(:fillalpha => .5))
 ```
 
-![Smets and Wouters 2007 FEVD - custom fill alpha](../assets/fill_alpha__Smets_Wouters_2007_linear__2.png)
+![Smets and Wouters 2007 FEVD - custom fill alpha](assets/fill_alpha__Smets_Wouters_2007_linear__2.png)
 
 ## Plots Per Page
 
@@ -363,7 +363,7 @@ plot_fevd(Smets_Wouters_2007_linear,
     plots_per_page = 4)
 ```
 
-![Smets and Wouters 2007 FEVD - 4 plots per page](../assets/four_per_page__Smets_Wouters_2007_linear__1.png)
+![Smets and Wouters 2007 FEVD - 4 plots per page](assets/four_per_page__Smets_Wouters_2007_linear__1.png)
 
 The first page displays the first four variables (sorted alphabetically) with two subplots for each shock. The title indicates this is page 1 of 2.
 
@@ -419,7 +419,7 @@ plot_fevd(Smets_Wouters_2007_linear,
         ))
 ```
 
-![Smets and Wouters 2007 FEVD - rename dictionary](../assets/rename_dict_fevd__Smets_Wouters_2007_linear__1.png)
+![Smets and Wouters 2007 FEVD - rename dictionary](assets/rename_dict_fevd__Smets_Wouters_2007_linear__1.png)
 
 The `rename_dictionary` accepts flexible type combinations for keys and values—both `Symbol` and `String` types work interchangeably:
 
@@ -494,7 +494,7 @@ plot_fevd(Backus_Kehoe_Kydland_1992,
                              "Y{F}" => "Output (Foreign)"))
 ```
 
-![Backus, Kehoe, Kydland 1992 FEVD - rename dictionary](../assets/rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
+![Backus, Kehoe, Kydland 1992 FEVD - rename dictionary](assets/rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
 
 Variables or shocks not included in the dictionary retain their default names. The renaming applies to all plot elements including legends, axis labels, and tables.
 

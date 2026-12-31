@@ -70,7 +70,7 @@ Calling `plot_solution` requires specifying a state variable. By default, it plo
 plot_solution(Gali_2015_chapter_3_nonlinear, :A)
 ```
 
-![Gali 2015 solution](../assets/solution__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution](assets/solution__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The function plots each endogenous variable in period `t` against the state variable `A` in `t-1`. Each subplot shows how the variable changes on the y-axis as `A` varies within the specified range over the x-axis. The relevant steady state is indicated by a circle of the same color as the line. The title of each subplot indicates the variable name and the title of the overall plot indicates the model name, and page number (if multiple pages are needed). The legend below the plots indicate the solution algorithm used and the nature of the steady state (stochastic or non-stochastic).
 
@@ -99,7 +99,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :second_order)
 ```
 
-![Gali 2015 solution - first and second order](../assets/mult_algorithms__Gali_2015_chapter_3_nonlinear__A__2.png)
+![Gali 2015 solution - first and second order](assets/mult_algorithms__Gali_2015_chapter_3_nonlinear__A__2.png)
 
 The legend will display `:first_order` and `:second_order` to identify each policy function.
 
@@ -118,7 +118,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :second_order)
 ```
 
-![Gali 2015 solution - comparing β values across algorithms](../assets/compare_beta_and_orders_solution__Gali_2015_chapter_3_nonlinear__A__2.png)
+![Gali 2015 solution - comparing β values across algorithms](assets/compare_beta_and_orders_solution__Gali_2015_chapter_3_nonlinear__A__2.png)
 
 The legend will show `1` and `2`, with a table below the plot listing the parameter and algorithm values for each scenario.
 
@@ -142,7 +142,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     variables = [:Y, :Pi])
 ```
 
-![Gali 2015 solution - selected variables (Y, Pi)](../assets/selection__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - selected variables (Y, Pi)](assets/selection__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The plot now displays only the two selected variables (sorted alphabetically), with two subplots for each shock.
 The same can be done using a `Tuple`:
@@ -231,7 +231,7 @@ plot_solution(FS2000, :k,
     variables = :all)
 ```
 
-![FS2000 solution - including auxiliary variables](../assets/aux__FS2000__k__1.png)
+![FS2000 solution - including auxiliary variables](assets/aux__FS2000__k__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in `t+1` as expected in `t`.
 
@@ -294,12 +294,12 @@ Plotting the policy functions for all variables including OBC-related ones revea
 plot_solution(Gali_2015_chapter_3_obc, :A)
 ```
 
-![Gali 2015 OBC solution - including auxilliary and OBC variables](../assets/obc_variables__Gali_2015_chapter_3_obc__A__2.png)
+![Gali 2015 OBC solution - including auxilliary and OBC variables](assets/obc_variables__Gali_2015_chapter_3_obc__A__2.png)
 
 The OBC-related variables appear in the last two subplots.
 Note that high values of `A` in the previous period lead to low values of the nominal interest rate `R` in the current period, hitting the lower bound (indicated by the flat section of the policy function). For values of `A` where the constraint is binding the OBC-related variables also vary with `A`:
 
-![Gali 2015 OBC solution - OBC-related variables](../assets/obc_variables__Gali_2015_chapter_3_obc__A__4.png)
+![Gali 2015 OBC solution - OBC-related variables](assets/obc_variables__Gali_2015_chapter_3_obc__A__4.png)
 
 Each argument of the `max` statement is an auxiliary variable, which measures the distance to the effective lower bound. See [How the constraints are enforced](@ref). For this specific model, examine the equations the parser generated to enforce the OBC:
 
@@ -335,7 +335,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :second_order)
 ```
 
-![Gali 2015 solution - multiple solution methods](../assets/mult_algorithms__Gali_2015_chapter_3_nonlinear__A__2.png)
+![Gali 2015 solution - multiple solution methods](assets/mult_algorithms__Gali_2015_chapter_3_nonlinear__A__2.png)
 
 The plot now features both policy functions overlaid. The first-order solution is shown in blue, the second-order solution is shown in orange, as indicated in the legend below the plot. The lines correspond to the policy functions at different orders and the circles indicate the relevant steady state for each solution method. Higher order solutions may have different steady states due to the inclusion of risk effects (see e.g. `W_real`) and their policy functions may differ due to non-linearities captured at higher orders (see e.g. `S` which has only higher order dynamics).
 
@@ -346,7 +346,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 solution - multiple solution methods (up to 3rd order)](../assets/mult_algorithms_third_order__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - multiple solution methods (up to 3rd order)](assets/mult_algorithms_third_order__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The additional solution appears as another colored line with corresponding entries in the legend. Note that the pruned third-order solution incorporates time-varying risk and reverses the sign of the response for `MC` and `N`.
 
@@ -362,7 +362,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 solution - 5 standard deviations](../assets/range__Gali_2015_chapter_3_nonlinear__A__3.png)
+![Gali 2015 solution - 5 standard deviations](assets/range__Gali_2015_chapter_3_nonlinear__A__3.png)
 
 This expands the x-axis range, showing how the policy functions behave further from the steady state.
 
@@ -377,7 +377,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     parameters = :β => 0.95)
 ```
 
-![Gali 2015 solution - different parameter values](../assets/params__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - different parameter values](assets/params__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The steady states and dynamics changed as a result of changing the discount factor. To better visualize the differences between `β = 0.99` and `β = 0.95`, the two policy functions can be overlaid (compared). Since parameter changes are permanent, first reset `β = 0.99` before overlaying the policy function with `β = 0.95` on top of it:
 
@@ -391,7 +391,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     parameters = :β => 0.95)
 ```
 
-![Gali 2015 solution - comparing β values](../assets/params_compare__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - comparing β values](assets/params_compare__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The legend below the plot indicates which color corresponds to which `β` value. Note that both the steady states and dynamics differ across the two `β` values.
 
@@ -402,7 +402,7 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     parameters = (:β => 0.97, :τ => 0.5))
 ```
 
-![Gali 2015 solution - multiple parameter changes](../assets/mult_params_compare__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - multiple parameter changes](assets/mult_params_compare__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 Since the plot function calls now differ in multiple input arguments, the legend indicates which color corresponds to which input combination, with the table showing relevant input combinations.
 
@@ -467,7 +467,7 @@ For models with defined OBC, use the `ignore_obc` argument to ignore them. The f
 plot_solution(Gali_2015_chapter_3_obc, :A)
 ```
 
-![Gali 2015 OBC solution - OBC](../assets/obc_variables__Gali_2015_chapter_3_obc__A__2.png)
+![Gali 2015 OBC solution - OBC](assets/obc_variables__Gali_2015_chapter_3_obc__A__2.png)
 
 Then overlay the policy function ignoring the OBC:
 
@@ -476,7 +476,7 @@ plot_solution!(Gali_2015_chapter_3_obc, :A,
     ignore_obc = true)
 ```
 
-![Gali 2015 OBC solution - comparing with and without OBC](../assets/obc_ignore__Gali_2015_chapter_3_obc__A__2.png)
+![Gali 2015 OBC solution - comparing with and without OBC](assets/obc_ignore__Gali_2015_chapter_3_obc__A__2.png)
 
 The legend indicates which color corresponds to which `ignore_obc` value. The difference between the two can be noticed at the effective lower bound for `R`. For values of `A` where the effective lower bound is reached the policy function changes for most other variables as well.
 
@@ -507,7 +507,7 @@ plot_solution!(Gali_2015_chapter_3_obc, :A,
     )
 ```
 
-![Gali 2015 OBC solution - custom labels](../assets/labels__Gali_2015_chapter_3_obc__A__2.png)
+![Gali 2015 OBC solution - custom labels](assets/labels__Gali_2015_chapter_3_obc__A__2.png)
 
 The plot demonstrates how to use labels to describe complex inputs. Here variations in multiple input dimensions are compared: solution algorithms, occasionally binding constraints, and parameter values.
 
@@ -549,7 +549,7 @@ for a in [:second_order, :third_order]
 end
 ```
 
-![Gali 2015 solution - different solution algorithms custom color palette](../assets/attr__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - different solution algorithms custom color palette](assets/attr__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The colors of the policy functions and steady state markers now follow the custom color palette.
 
@@ -560,7 +560,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     plot_attributes = Dict(:fontfamily => "computer modern"))
 ```
 
-![Gali 2015 solution - custom font](../assets/attr_font__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - custom font](assets/attr_font__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 All text in the plot now uses the Computer Modern font. Note that font rendering inherits the constraints of the plotting backend (GR in this case)—for example, the subscripts (e.g. `₍₀₎`) are not rendered properly for this font.
 
@@ -571,7 +571,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     plot_attributes = Dict(:linestyle => :dashdot, :linewidth => 2))
 ```
 
-![Gali 2015 solution - custom linestyle and width](../assets/attr_line__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - custom linestyle and width](assets/attr_line__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 ## Plots Per Page
 
@@ -584,7 +584,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     plots_per_page = 2)
 ```
 
-![Gali 2015 solution - 2 plots per page](../assets/two_per_page__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - 2 plots per page](assets/two_per_page__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The first page displays the first two variables (sorted alphabetically) with two subplots for each shock. The title indicates this is page 1 of 2.
 
@@ -632,7 +632,7 @@ plot_solution(Gali_2015_chapter_3_nonlinear, :A,
     rename_dictionary = Dict(:Y => "Output", :Pi => "Inflation", :R => "Interest Rate"))
 ```
 
-![Gali 2015 solution - rename dictionary](../assets/rename_dict__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution - rename dictionary](assets/rename_dict__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 This feature is especially valuable when plotting policy functions from different models. Consider comparing FS2000 (which uses `R` for the interest rate) with `Caldara_et_al_2012` (which uses `gross_r` for the interest rate expressed as a gross return). The `rename_dictionary` allows harmonizing these names when plotting them together.
 
@@ -683,7 +683,7 @@ plot_solution!(Caldara_et_al_2012, :k,
     rename_dictionary = Dict(:c => "Consumption", :y => "Output", :gross_r => "Interest Rate"))
 ```
 
-![FS2000 and Gali 2015 solution - multiple models with rename dictionary](../assets/rename_dict_combine__multiple_models__k__1.png)
+![FS2000 and Gali 2015 solution - multiple models with rename dictionary](assets/rename_dict_combine__multiple_models__k__1.png)
 
 As can be seen the steady states and dynamics around the respective steady states differ across states and variables for the two models but they are shown in the same subplots with consistent labels.
 
@@ -760,7 +760,7 @@ plot_solution(Backus_Kehoe_Kydland_1992, "K{H}",
                              "Y{F}" => "Output (Foreign)"))
 ```
 
-![Backus, Kehoe, Kydland 1992 solution - rename dictionary](../assets/rename_dict_string__Backus_Kehoe_Kydland_1992__K{H}__1.png)
+![Backus, Kehoe, Kydland 1992 solution - rename dictionary](assets/rename_dict_string__Backus_Kehoe_Kydland_1992__K{H}__1.png)
 
 Variables or shocks not included in the dictionary retain their default names. The renaming applies to all plot elements including legends, axis labels, and tables.
 
