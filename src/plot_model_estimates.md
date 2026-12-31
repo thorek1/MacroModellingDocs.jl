@@ -325,6 +325,50 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
 
 ![Gali 2015 model estimates - smoothing options and inversion filter](../assets/estimates_smooth_inversion__Gali_2015_chapter_3_nonlinear__2.png)
 
+## Filter-free shock paths
+
+[Filter-free estimation](filters.md#The-filter-free-likelihood) treats the structural shocks as parameters, so the sampler returns a path of shocks and no filter is needed to get the estimates. The shock path, for example the posterior mean of the shocks, can be passed as positional argument after the data. The model is then simulated forward along this path, and the implied variables are plotted next to the data.
+
+The shock path is a matrix with one row per shock, in the order of `get_shocks`, and one column per data period. If `warmup_iterations` is larger than 1, the matrix starts with `warmup_iterations - 1` additional columns. The optional keyword argument `initial_state` sets the state before the first shock. These are the same conventions as for the filter-free `get_loglikelihood` method.
+
+!!! warning "Use the same algorithm as in the estimation"
+    The filter-free `get_loglikelihood` method uses `algorithm = :second_order` by default, while `plot_model_estimates` uses `:first_order`. Always set `algorithm` and `parameters` to the values used in the estimation. Otherwise the plot shows a different solution than the one that was estimated.
+
+The next positional argument, `measurement_error_std`, adds a transparent band of plus and minus one standard deviation of the measurement error around the data, with dashed lines at its edges. It can be a scalar, a vector with one entry per observable, or a matrix with one row per observable and one column per period. The observables are in alphabetical order.
+
+The [estimation tutorial](tutorials/estimation.md#Filter-free-estimation) shows the full workflow, from the sampler to the plot. In the following shorter example the smoothed shocks take the place of the posterior mean, and the data contains measurement error:
+
+```julia
+sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
+shock_path = get_estimated_shocks(Gali_2015_chapter_3_nonlinear, sim_data)
+
+noisy_data = sim_data .+ 0.005 .* randn(size(sim_data))
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.005)
+```
+
+![Gali 2015 model estimates - filter-free shock path](../assets/estimates_filter_free__Gali_2015_chapter_3_nonlinear__2.png)
+
+The `FF` in the title stands for filter-free. The shock decomposition is available for the same solution algorithms as with a filter. It starts from the relevant steady state, and the effects of `initial_state` and of the warmup shocks are part of the initial value.
+
+`plot_model_estimates!` accepts the same arguments, for example to compare a filter-free shock path with the Kalman smoother:
+
+```julia
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data)
+
+plot_model_estimates!(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.005)
+```
+
+The numbers behind the plot are available as well. `get_estimated_variables`, `get_estimated_shocks`, `get_model_estimates`, and `get_shock_decomposition` accept the shock path in the same position:
+
+```julia
+get_estimated_variables(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
+
+get_shock_decomposition(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
+```
+
+The band does not need a shock path. With a filter it can be added with the keyword argument `measurement_error_std`. Note that `measurement_error_std` is a standard deviation and only affects the plot, while `measurement_error` is a variance and an input to the filter.
+
 ## Presample periods
 
 The `presample_periods` argument [Default: `0`, Type: `Int`] specifies the number of periods at the beginning of the data that are not shown in the plots but are used for filtering. This is useful if the goal is to view only later periods in the sample, while still using the earlier periods for filtering.

@@ -2484,6 +2484,17 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, filter = :inversi
                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_smooth_inversion)
 
 
+## Filter-free shock paths
+
+sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
+shock_path = get_estimated_shocks(Gali_2015_chapter_3_nonlinear, sim_data)
+
+noisy_data = sim_data .+ 0.005 .* randn(size(sim_data))
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.005,
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_filter_free)
+
+
 ## Presample periods
 
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)

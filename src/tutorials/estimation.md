@@ -338,3 +338,74 @@ pt = Pigeons.pigeons(target = Pigeons.TuringLogPotential(FS2000_particle(data, F
 ```
 
 Because the likelihood is noisy, `on_failure_loglikelihood` already defaults to a large finite penalty (`-1e6`) for the particle filters rather than `-Inf`, so an occasional failed evaluation rejects one proposal instead of killing the chain; override it if your posterior legitimately reaches values that low. Prefer a larger `n_particles` (and the `:tempered_particle` filter) to reduce the estimate's variance.
+
+## Filter-free estimation
+
+[Filter-free estimation](../filters.md#The-filter-free-likelihood) samples the structural shocks together with the parameters. The likelihood is differentiable for all solution algorithms, so that NUTS also works for nonlinear solutions. The price is one additional latent variable per shock and period, and therefore a much longer run time than with a filter.
+
+The Turing model has three parts: the priors of the parameters, the prior of the measurement error standard deviation, and standard normal priors for the shocks. The shocks are sampled as one vector and reshaped to a matrix with one row per shock and one column per period:
+
+```julia
+import LinearAlgebra: I
+
+Turing.@model function FS2000_filter_free_function(prior_distributions, data, m, algorithm, n_shocks, n_periods)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    me_std     ~ InverseGamma(0.005, Inf, μσ = true)
+    shocks_vec ~ Turing.MvNormal(zeros(n_shocks * n_periods), I)
+
+    shocks = collect(reshape(shocks_vec, n_shocks, n_periods))
+
+    Turing.@addlogprob! get_loglikelihood(m, data, parameters, shocks, me_std; algorithm = algorithm)
+end
+
+algorithm = :pruned_second_order
+
+n_shocks  = length(get_shocks(FS2000))
+n_periods = size(data, 2)
+
+FS2000_filter_free = FS2000_filter_free_function(prior_distributions, data, FS2000, algorithm, n_shocks, n_periods)
+
+chain_filter_free = sample(FS2000_filter_free,
+                           NUTS(500, 0.65; max_depth = 8, adtype = AutoMooncake(; config = nothing)),
+                           500,
+                           initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values,
+                                                                     me_std = 0.005,
+                                                                     shocks_vec = zeros(n_shocks * n_periods))))
+```
+
+The sampler explores 394 dimensions here (9 parameters, the measurement error standard deviation, and 2 shocks in 192 periods). Check the convergence before using the results: with a warmup of only 150 iterations the chain was still far from the region with the highest posterior density. FS2000 is close to linear, so the Kalman filter with `measurement_error = me_std^2` provides a check. Its posterior means agree with those of the filter-free chain.
+
+The posterior means of the parameters, the shocks, and the measurement error standard deviation are the inputs for the plot:
+
+```julia
+parameters_mean = Turing.mean(chain_filter_free[:parameters])
+shocks_mean     = reshape(Turing.mean(chain_filter_free[:shocks_vec]), n_shocks, n_periods)
+me_std_mean     = Turing.mean(chain_filter_free[:me_std])
+
+plot_model_estimates(FS2000, data, shocks_mean, me_std_mean,
+                     parameters = parameters_mean,
+                     algorithm = algorithm)
+```
+
+![Filter-free model estimates](../assets/estimates_filter_free__FS2000__3.png)
+
+!!! warning "Use the same algorithm as in the estimation"
+    The default algorithm of the filter-free `get_loglikelihood` method is `:second_order`. The default of the functions which show the estimates is `:first_order`. Always set `algorithm` and `parameters` to the values used in the estimation. Otherwise the result belongs to a different solution than the one that was estimated. The shock decomposition is available for `:first_order`, `:pruned_second_order`, and `:pruned_third_order`.
+
+The same inputs return the numbers behind the plot:
+
+```julia
+get_estimated_variables(FS2000, data, shocks_mean, parameters = parameters_mean, algorithm = algorithm)
+
+get_shock_decomposition(FS2000, data, shocks_mean, parameters = parameters_mean, algorithm = algorithm)
+```
+
+For a nonlinear solution, the path implied by the mean of the shocks and parameters is not the mean of the paths. To get the latter, calculate the path of each draw and take the mean over the draws:
+
+```julia
+draws = zip(chain_filter_free[:parameters], chain_filter_free[:shocks_vec])
+
+Turing.mean(get_estimated_variables(FS2000, data, reshape(shocks, n_shocks, n_periods), 
+                                    parameters = parameters, 
+                                    algorithm = algorithm) for (parameters, shocks) in draws)
+```
