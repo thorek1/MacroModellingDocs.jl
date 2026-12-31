@@ -889,6 +889,21 @@ plot_solution!(Gali_2015_chapter_3_nonlinear, :A,
     save_plots_name = :compare_beta_and_orders_solution)
 
 
+## Solution errors
+
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A,
+    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets")
+
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    algorithm = :second_order)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    algorithm = :pruned_third_order,
+    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :solution_error_orders)
+
+
 ## Function Arguments
 
 plot_solution(Gali_2015_chapter_3_nonlinear, :A,

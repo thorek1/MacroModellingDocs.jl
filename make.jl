@@ -59,6 +59,7 @@ makedocs(
             "Overview" => "plotting.md",
             "Impulse Response Functions" => "plot_irf.md",
             "Policy Functions" => "plot_solution.md",
+            "Solution Errors" => "plot_solution_error.md",
             "Conditional Forecasts" => "plot_conditional_forecast.md",
             "Variance Decomposition" => "plot_conditional_variance_decomposition.md",
             "Model Estimates" => "plot_model_estimates.md",

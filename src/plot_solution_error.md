@@ -1,0 +1,61 @@
+# Solution Errors
+
+The `plot_solution_error` function shows how far a perturbation solution is from solving the equations of the model. It is the counterpart of [`plot_solution`](@ref): the chosen state is on the x-axis, but each subplot shows the error of one equation instead of one variable.
+
+A perturbation solution is exact only close to the non-stochastic steady state. The error tells how far from it the solution can be trusted, and whether a higher order is worth it.
+
+## What the error is
+
+For each value of the chosen state the present variables follow from the solution, with all other states in the relevant steady state and no shocks in the present period. The variables of the next period follow from the solution as well, for each of the possible shocks of the next period. The error of an equation is the expectation of what is left of it (written as an expression that is equal to 0), computed by numerical integration over these shocks.
+
+The error is divided by the largest change of the equation when one of its variables changes by 100 % of its non-stochastic steady state (by one unit if all variables of the equation are 0 in the steady state). An error of 0.01 therefore says that the most important variable of the equation is off by about 1 %. The plots show the logarithm to base 10 of the absolute error: -2 is an error of 1 %, -4 one of 0.01 %. A sharp dip marks a state where the error changes its sign. A marker shows the error at the relevant steady state.
+
+## Basic Usage
+
+The examples use the model defined in [Policy Functions](@ref):
+
+```julia
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
+```
+
+![Gali 2015 solution error](../assets/solution_error__Gali_2015_chapter_3_nonlinear__A__1.png)
+
+The first subplot shows the largest error of all equations. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown.
+
+## Compare solutions with `plot_solution_error!`
+
+`plot_solution_error!` adds the errors of another solution to the plot. As with `plot_solution!`, any input can differ: the solution algorithm, parameters, the model, and so on.
+
+```julia
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    algorithm = :second_order)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    algorithm = :pruned_third_order)
+```
+
+![Gali 2015 solution error - compare orders](../assets/solution_error_orders__Gali_2015_chapter_3_nonlinear__A__1.png)
+
+## Arguments
+
+`equations` selects the equations. Numbers are the positions in the output of [`get_dynamic_equations`](@ref). A variable or shock selects the equations that contain it, with a time index only those with this timing:
+
+```julia
+# equations with a variable of the next period in inflation
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, equations = "Pi[1]")
+
+# the second equation of the model
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, equations = 2)
+```
+
+`σ` sets the range of the state in standard deviations (default: 2), as in `plot_solution`.
+
+`quadrature_nodes` sets the number of Gauss-Hermite nodes per shock for the expectation over the shocks of the next period. The number of evaluations grows with the power of the number of shocks. With the default `:auto` it is at most 729 for up to 6 shocks, and for more shocks (`n`) a rule with `2n² + 1` nodes is used, which is exact for polynomials of degree 5.
+
+The remaining arguments (algorithm, parameters, plot attributes, saving) work as in [Policy Functions](@ref).
+
+## Occasionally binding constraints
+
+If the model has occasionally binding constraints and `ignore_obc = false`, they are enforced with the piecewise perturbation solution (see [How the constraints are enforced](@ref)). The errors then contain the risk that a constraint binds in the next period, which the piecewise solution does not take into account. With `ignore_obc = true` the errors are those of the equations with the constraints, under a solution that ignores them.
