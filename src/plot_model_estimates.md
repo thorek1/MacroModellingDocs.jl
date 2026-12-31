@@ -369,6 +369,8 @@ get_shock_decomposition(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
 
 The band does not need a shock path. With a filter it can be added with the keyword argument `measurement_error_std`. Note that `measurement_error_std` is a standard deviation and only affects the plot, while `measurement_error` is a variance and an input to the filter.
 
+A shock path can be combined with [parameters that change over time](how-to/break_points.md#Counterfactuals-with-a-given-path-of-shocks). The model is then simulated along the path with the parameters of each period.
+
 ## Presample periods
 
 The `presample_periods` argument [Default: `0`, Type: `Int`] specifies the number of periods at the beginning of the data that are not shown in the plots but are used for filtering. This is useful if the goal is to view only later periods in the sample, while still using the earlier periods for filtering.

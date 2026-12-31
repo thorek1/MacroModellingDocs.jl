@@ -59,6 +59,17 @@ plot_model_estimates(RBC,
         save_plots_name = :estimates_break_points
         )
 
+estimated_shocks = get_estimated_shocks(RBC, sim_data, parameters = break_points)
+
+plot_model_estimates(RBC, sim_data, parameters = break_points)
+
+plot_model_estimates!(RBC, sim_data, estimated_shocks,
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :estimates_break_points_counterfactual
+)
+
 plot_conditional_forecast(RBC, 
         KeyedArray([0.05 0.05], Variables = [:q], Periods = 1:2), 
         parameters = Dict(5 => :β => 0.96), 

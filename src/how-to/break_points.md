@@ -113,6 +113,22 @@ get_shock_decomposition(RBC, dated_data, parameters = Dict(Date(2001, 1, 1) => :
                                                           Date(2007, 4, 1) => (:β => 0.95, :std_z => 0.02)))
 ```
 
+### Counterfactuals with a given path of shocks
+
+The functions for estimates and plots also take a [path of shocks](../plot_model_estimates.md#Filter-free-shock-paths) instead of a filter, for example from filter-free estimation. No filter is used in this case: the model is simulated along the shocks, and the parameters change at the break points. One use is a counterfactual. Here, the shocks estimated with the break points are applied to the model without them:
+
+```@repl howto_break_points
+estimated_shocks = get_estimated_shocks(RBC, sim_data, parameters = break_points);
+
+plot_model_estimates(RBC, sim_data, parameters = break_points)
+
+plot_model_estimates!(RBC, sim_data, estimated_shocks)
+```
+
+![RBC estimates with break points and counterfactual without them](../assets/estimates_break_points_counterfactual__RBC__1.png)
+
+The two paths are the same before period 5. The difference afterwards is the effect of the break points, given these shocks. With `parameters = break_points` in the second call the plot would reproduce the estimates of the first one.
+
 ## Conditional forecasts
 
 Conditional forecasts accept break points in the same way. Here, output is 0.05 above its steady state in the first two periods, and `β` changes in period 5:
@@ -154,6 +170,9 @@ The section on [break points of the filters](../filters.md#Break-points) describ
 |---|---|
 | `parameters` with break points | `get_irf`, `simulate`, `get_girf`, `get_conditional_forecast`, `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, `get_shock_decomposition` |
 | `parameters` with break points | `plot_irf`, `plot_simulation`, `plot_girf`, `plot_conditional_forecast`, `plot_model_estimates`, `plot_shock_decomposition`, and the versions which add to a plot (e.g. `plot_irf!`) |
+| `parameters` with break points and a path of shocks | `get_estimated_variables`, `get_estimated_shocks`, `get_model_estimates`, `get_shock_decomposition`, `plot_model_estimates`, `plot_shock_decomposition` |
 | `Matrix` of parameter values and `break_points` | `get_loglikelihood` for all filters, and for given shocks (filter-free) |
+
+The likelihood for given shocks with break points starts in the steady state of the first regime and does not take an `initial_state`.
 
 Functions which describe the model at one set of parameters (e.g. `get_steady_state`, `get_solution`, or `get_moments`) do not accept break points. Call them once for the parameters of each regime.
