@@ -255,6 +255,57 @@ plot_model_estimates(FS2000, data)
 
 shows the variables of the model (blue), data (red), the shock decomposition for each endogenous variable and in the last panel the estimated shocks used to estimate the model.
 
+## Parameters that change over time
+
+The parameters can also change at given periods of the sample. Here, the standard deviations of the two shocks are estimated separately for the periods before and from period 100 onwards. All other parameters are constant.
+
+The function `get_loglikelihood` takes one column of parameter values per regime, and `break_points` contains the first period of each new regime. The second column is a copy of the first one with new values for the parameters which change:
+
+```@repl tutorial_2
+changing_parameters = indexin(["z_e_a", "z_e_m"], get_parameters(FS2000))
+
+Turing.@model function FS2000_break_point_function(prior_distributions, data, m, break_points, changing_parameters)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    after_break ~ Turing.product_distribution(prior_distributions[changing_parameters])
+
+    parameters_after_break = copy(parameters)
+    parameters_after_break[changing_parameters] = after_break
+
+    Turing.@addlogprob! get_loglikelihood(m, data, hcat(parameters, parameters_after_break), break_points = break_points)
+end
+
+FS2000_break_point = FS2000_break_point_function(prior_distributions, data, FS2000, [100], changing_parameters)
+
+initial_parameters = (; parameters = FS2000.parameter_values, after_break = FS2000.parameter_values[changing_parameters])
+
+chain_break_point = sample(FS2000_break_point, NUTS(adtype = AutoMooncake(; config = nothing)), n_samples, progress = false, initial_params = Turing.InitFromParams(initial_parameters))
+```
+
+The posterior means of the two standard deviations before and after the break point are:
+
+```@repl tutorial_2
+mean_values = collect(values(Turing.mean(chain_break_point); parameters_only = true))
+
+mean_parameters = mean_values[eachindex(FS2000.parameter_values)]
+
+mean_after_break = mean_values[length(FS2000.parameter_values)+1:end]
+
+mean_parameters[changing_parameters]
+
+mean_after_break
+```
+
+The model estimates take the same break point in the `parameters` argument. The values for period `0` apply before the break point:
+
+```@repl tutorial_2
+plot_model_estimates(FS2000, data, parameters = Dict(0 => get_parameters(FS2000) .=> mean_parameters,
+                                                    100 => ["z_e_a", "z_e_m"] .=> mean_after_break))
+```
+
+![Model estimates with a break point](../assets/estimates_break_point__FS2000__3.png)
+
+Break points are available for all filters and for all parameters. The guide on [parameters that change over time](../how-to/break_points.md) describes the input formats and the other functions which accept break points.
+
 ## Nonlinear estimation with the particle filter
 
 For genuinely nonlinear models the structural shocks can be integrated out by Monte Carlo using a particle filter. These work for every perturbation order (`:first_order` through `:pruned_third_order`) and require measurement error on the observables. That is what `measurement_error` supplies: the covariance of the Gaussian measurement error, as a scalar variance, a vector of per-observable variances, or a full covariance matrix — not a standard deviation. It defaults to `:auto`, which is a variance of `(0.1 s_i)^2` per observable, `s_i` being that observable's sample standard deviation. Because it is scale-free that default is a reasonable starting point on any dataset, from a two-observable RBC model to Smets-Wouters (2007); set it explicitly (or estimate it) once you care about the level of the likelihood. Each variant is its own `filter` value:

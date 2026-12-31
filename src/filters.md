@@ -1155,15 +1155,18 @@ The entries of `break_points` can also be dates or other labels of the periods i
 Both sets of parameters can be estimated, because the function is differentiable with respect to all entries of the matrix (`ForwardDiff`, `Zygote`, `Mooncake`, and `Enzyme`). To estimate parameters which change and keep the others constant, build the matrix from the estimated parameters:
 
 ```julia
-Turing.@model function break_point_model(data, model, position)
-    parameters ~ Turing.arraydist(prior_distributions)
-    value_after_break ~ Beta(0.5, 0.1, μσ = true)
+Turing.@model function break_point_model(prior_distributions, data, model, changing_parameters)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    after_break ~ Turing.product_distribution(prior_distributions[changing_parameters])
 
-    parameters_after_break = [i == position ? value_after_break : parameters[i] for i in eachindex(parameters)]
+    parameters_after_break = copy(parameters)
+    parameters_after_break[changing_parameters] = after_break
 
     Turing.@addlogprob! get_loglikelihood(model, data, hcat(parameters, parameters_after_break), break_points = [40])
 end
 ```
+
+The [estimation tutorial](tutorials/estimation.md#Parameters-that-change-over-time) contains a complete example.
 
 At a break point the steady state and the solution of the model change, and the state variables carry over their level. Agents do not anticipate the change. The Kalman filter shifts the mean of the state by the change of the steady state and keeps its covariance. The inversion filter and the particle filters shift their states in the same way; with pruning, only the first order component shifts. The state of the quadratic and cubic Kalman filters also contains products of the states, which are affine in the state before the shift, so the shift is exact there as well.
 

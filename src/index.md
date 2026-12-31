@@ -15,6 +15,7 @@ As of now the package can:
 - calculate **first, second, and third order (pruned) perturbation** solutions (see [villemot2011solving](@citet), [andreasen2018pruning](@citet) and [levintal2017fifth](@citet)) using symbolic derivatives
 - handle **occasionally binding constraints** for linear and nonlinear solutions
 - calculate (generalised) impulse response functions, simulate the model, or do conditional forecasts for linear and nonlinear solutions
+- let **parameters change over time** (break points) in impulse response functions, simulations, model estimates, conditional forecasts, and the loglikelihood (see [Parameters That Change Over Time](@ref))
 - calibrate parameters using (non-stochastic) steady state relationships
 - calculate **variance decompositions**: unconditional decompositions at first order and at pruned **second- and third-order**, and conditional / forecast-error decompositions at first order. For pruned higher-order unconditional decompositions, the cross-shock interaction term can either be reported as a separate component or allocated across the individual shocks as **marginal contributions (Shapley values)**
 - compute **shock decompositions** of filtered data via the Kalman or inversion filter, including pruned **second- and third-order** solutions where the nonlinear interaction term can optionally be allocated across shocks via **marginal contributions (Shapley values)**
