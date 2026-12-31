@@ -3044,6 +3044,41 @@ savefig(p, joinpath("./docs/src/assets", "FS2000_chain_NUTS.png"))
 
 # ![NUTS chain](../assets/FS2000_chain_NUTS.png)
 
+# Filter-free estimation (see the section in tutorials/estimation.md)
+import LinearAlgebra: I
+import ADTypes: AutoMooncake
+import Mooncake
+
+Turing.@model function FS2000_filter_free_function(prior_distributions, data, m, algorithm, n_shocks, n_periods)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    me_std     ~ InverseGamma(0.005, Inf, μσ = true)
+    shocks_vec ~ Turing.MvNormal(zeros(n_shocks * n_periods), I)
+
+    shocks = collect(reshape(shocks_vec, n_shocks, n_periods))
+
+    Turing.@addlogprob! get_loglikelihood(m, data, parameters, shocks, me_std; algorithm = algorithm)
+end
+
+n_shocks  = length(get_shocks(FS2000))
+n_periods = size(data, 2)
+
+FS2000_filter_free = FS2000_filter_free_function(prior_distributions, data, FS2000, :pruned_second_order, n_shocks, n_periods)
+
+chain_filter_free = sample(FS2000_filter_free,
+                           NUTS(500, 0.65; max_depth = 8, adtype = AutoMooncake(; config = nothing)),
+                           500,
+                           progress = false,
+                           initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values,
+                                                                     me_std = 0.005,
+                                                                     shocks_vec = zeros(n_shocks * n_periods))))
+
+plot_model_estimates(FS2000, data,
+                     reshape(Turing.mean(chain_filter_free[:shocks_vec]), n_shocks, n_periods),
+                     Turing.mean(chain_filter_free[:me_std]),
+                     parameters = Turing.mean(chain_filter_free[:parameters]),
+                     algorithm = :pruned_second_order,
+                     save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_filter_free)
+
 
 parameter_mean = collect(values(mean(chain_NUTS); parameters_only = true))
 
