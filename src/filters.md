@@ -1180,6 +1180,9 @@ Forward mode remains available and is a useful independent check.
 There is a fourth option that is not a `filter` value at all, because it does not filter: instead of integrating the shocks out, it treats them as **parameters** and asks you to supply them.
 
 ```julia
+shocks = zeros(1, size(data, 2))   # one row per shock, one column per period
+measurement_error_std = 0.01
+
 get_loglikelihood(model, data, parameters, shocks, measurement_error_std;
                   algorithm = :pruned_second_order)
 ```

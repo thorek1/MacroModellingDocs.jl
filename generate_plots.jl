@@ -5,6 +5,7 @@
 
 ## Setup
 const GENERATION_START = time()
+get!(ENV, "GKSwstype", "100") # GR does not open windows
 
 # using Revise
 using MacroModelling
@@ -3030,7 +3031,7 @@ chain_NUTS = sample(FS2000_loglikelihood, NUTS(), n_samples, progress = false, i
 # `parameters[1]`, `parameters[2]`, ...
 parameter_names = Symbol.(get_parameters(FS2000))
 let
-    split_chain = FlexiChains._split_varnames(chain_NUTS)
+    split_chain, _ = FlexiChains._split_varnames(chain_NUTS)
     ordered_vns = collect(FlexiChains.parameters(split_chain))
     @assert length(ordered_vns) == length(parameter_names)
     VN = FlexiChains.VarName
