@@ -1176,6 +1176,8 @@ Break points are available for all filters, and all of them are differentiable e
 get_loglikelihood(model, data, hcat(parameters_1, parameters_2), shocks, measurement_error_std; break_points = [40])
 ```
 
+Both versions of the likelihood take the `initial_state` as last positional argument, in the same way as without break points. It is the state at the start of the first regime. The quadratic and cubic Kalman filters start from the ergodic distribution and do not use it.
+
 The estimates of variables and shocks, and the shock decomposition, take break points in the `parameters` argument (see the section on [break points of model estimates](plot_model_estimates.md#Break-points)).
 
 ## The filter-free likelihood

@@ -162,7 +162,17 @@ The data was simulated with these break points. The likelihood with constant par
 get_loglikelihood(RBC, sim_data, regime_1)
 ```
 
-The section on [break points of the filters](../filters.md#Break-points) describes how the filters treat a break point. The likelihood is differentiable with respect to all entries of the matrix, except for the particle filters.
+The model starts in the steady state of the first regime. A different `initial_state` goes after the matrix, as in the likelihood without break points. It contains the levels of all variables. For example, capital starts 1 % above its steady state here:
+
+```@repl howto_break_points
+initial_state = collect(get_irf(RBC, shocks = :none, variables = :all, periods = 1, levels = true)[:, 1, 1])
+initial_state[get_variables(RBC) .== "k"] .*= 1.01
+get_loglikelihood(RBC, sim_data, hcat(regime_1, regime_2, regime_3), initial_state, break_points = [5, 30])
+```
+
+Instead of levels, `initial_state` can contain deviations from the steady state of the first regime, as a vector of vectors. With pruning there is one vector for each component of the state, otherwise one vector.
+
+The section on [break points of the filters](../filters.md#Break-points) describes how the filters treat a break point. The likelihood is differentiable with respect to all entries of the matrix and to `initial_state`, except for the particle filters.
 
 ## Supported functions
 
@@ -172,7 +182,5 @@ The section on [break points of the filters](../filters.md#Break-points) describ
 | `parameters` with break points | `plot_irf`, `plot_simulation`, `plot_girf`, `plot_conditional_forecast`, `plot_model_estimates`, `plot_shock_decomposition`, and the versions which add to a plot (e.g. `plot_irf!`) |
 | `parameters` with break points and a path of shocks | `get_estimated_variables`, `get_estimated_shocks`, `get_model_estimates`, `get_shock_decomposition`, `plot_model_estimates`, `plot_shock_decomposition` |
 | `Matrix` of parameter values and `break_points` | `get_loglikelihood` for all filters, and for given shocks (filter-free) |
-
-The likelihood for given shocks with break points starts in the steady state of the first regime and does not take an `initial_state`.
 
 Functions which describe the model at one set of parameters (e.g. `get_steady_state`, `get_solution`, or `get_moments`) do not accept break points. Call them once for the parameters of each regime.
