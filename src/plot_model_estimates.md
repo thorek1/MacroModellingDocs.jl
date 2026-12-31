@@ -1,6 +1,6 @@
 # Model Estimates
 
-`plot_model_estimates` visualizes the variables used in an estimation problem: the filtered or smoothed estimates of endogenous variables and exogenous shocks, an unconditional forecast extending beyond the last data period, and optionally the contribution of each shock to the endogenous variables. Each subplot shows a variable or shock as a line and, when enabled, shock contributions as stacked bars measured against the non‑stochastic or stochastic steady state relevant for the selected solution algorithm. The unconditional forecast (shown as a dashed line by default for 12 periods) displays the model's expected path absent any exongeos shocks starting from the final filtered state. Occasionally binding constraints are not supported by this function. The function returns a `Vector{Plots.Plot}`, enabling the figures to be displayed, saved, or combined further.
+`plot_model_estimates` visualizes the variables used in an estimation problem: the filtered or smoothed estimates of endogenous variables and exogenous shocks, an unconditional forecast extending beyond the last data period, and optionally the contribution of each shock to the endogenous variables. Each subplot shows a variable or shock as a line and, when enabled, shock contributions as stacked bars measured against the non‑stochastic or stochastic steady state relevant for the selected solution algorithm. The unconditional forecast (shown as a dashed line by default for 12 periods) displays the model's expected path absent any exogenous shocks starting from the final filtered state. Occasionally binding constraints are not supported by this function. The function returns a `Vector{Plots.Plot}`, enabling the figures to be displayed, saved, or combined further.
 
 The figures are built with StatsPlots.jl/Plots.jl and expect a `KeyedArray` from the AxisKeys package as data input. Axis 1 must contain the observable names, axis 2 the period labels. Observables are automatically matched to model variables, renamed (if desired), and sorted alphabetically in the plot legends. Period labels can be of any format compatible with Plots.jl and are used to fill the x-axis of the plots.
 
@@ -10,7 +10,7 @@ In order to run the examples on this page, the following packages need to be ins
 using MacroModelling, StatsPlots, CSV, DataFrames, AxisKeys, Dates
 ```
 
-The latter four packages are only needed to load the data.
+The latter four packages are only needed to load the data and to label the periods. Install the packages once with `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "CSV", "DataFrames", "AxisKeys"])`.
 
 Next, define and load a model:
 
@@ -47,10 +47,13 @@ end
 end
 ```
 
-The second argument is always the data on which to base the model estimates. The following code loads data from a CSV file and converts it to a `KeyedArray`:
+The second argument is always the data on which to base the model estimates. The following code downloads the example data, loads it from the CSV file, and converts it to a `KeyedArray`:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+using Downloads
+
+file = Downloads.download("https://raw.githubusercontent.com/thorek1/MacroModellingDocs.jl/main/src/assets/FS2000_data.csv")
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)',Variable = Symbol.("log_".*names(dat)),Time = 1:size(dat)[1])
 data = log.(data)
 ```
@@ -85,6 +88,55 @@ When using `plot_model_estimates!`, the new estimates are overlaid on the existi
 - When inputs differ in **multiple dimensions** (e.g., different datasets and parameters), the legend shows sequential numbers (1, 2, 3, ...) and references a table below the plot that details all input differences for each numbered scenario.
 - Different data inputs are indexed with a running number in the legend for easy reference.
 - Additional tables below show the relevant steady state values for each scenario to help identify differences across solution methods or parameter values.
+
+The examples in the following sections use the model of Gali (2015), chapter 3. Define it first:
+
+```julia
+@model Gali_2015_chapter_3_nonlinear begin
+    W_real[0] = C[0] ^ σ * N[0] ^ φ
+    Q[0] = β * (C[1] / C[0]) ^ (-σ) * Z[1] / Z[0] / Pi[1]
+    R[0] = 1 / Q[0]
+    Y[0] = A[0] * (N[0] / S[0]) ^ (1 - α)
+    R[0] = Pi[1] * realinterest[0]
+    R[0] = 1 / β * Pi[0] ^ ϕᵖⁱ * (Y[0] / Y[ss]) ^ ϕʸ * exp(nu[0])
+    C[0] = Y[0]
+    log(A[0]) = ρ_a * log(A[-1]) + std_a * eps_a[x]
+    log(Z[0]) = ρ_z * log(Z[-1]) - std_z * eps_z[x]
+    nu[0] = ρ_ν * nu[-1] + std_nu * eps_nu[x]
+    MC[0] = W_real[0] / (S[0] * Y[0] * (1 - α) / N[0])
+    1 = θ * Pi[0] ^ (ϵ - 1) + (1 - θ) * Pi_star[0] ^ (1 - ϵ)
+    S[0] = (1 - θ) * Pi_star[0] ^ (( - ϵ) / (1 - α)) + θ * Pi[0] ^ (ϵ / (1 - α)) * S[-1]
+    Pi_star[0] ^ (1 + ϵ * α / (1 - α)) = ϵ * x_aux_1[0] / x_aux_2[0] * (1 - τ) / (ϵ - 1)
+    x_aux_1[0] = MC[0] * Y[0] * Z[0] * C[0] ^ (-σ) + β * θ * Pi[1] ^ (ϵ + α * ϵ / (1 - α)) * x_aux_1[1]
+    x_aux_2[0] = Y[0] * Z[0] * C[0] ^ (-σ) + β * θ * Pi[1] ^ (ϵ - 1) * x_aux_2[1]
+    log_y[0] = log(Y[0])
+    log_W_real[0] = log(W_real[0])
+    log_N[0] = log(N[0])
+    pi_ann[0] = 4 * log(Pi[0])
+    i_ann[0] = 4 * log(R[0])
+    r_real_ann[0] = 4 * log(realinterest[0])
+    M_real[0] = Y[0] / R[0] ^ η
+end
+
+@parameters Gali_2015_chapter_3_nonlinear begin
+    σ = 1
+    φ = 5
+    ϕᵖⁱ = 1.5
+    ϕʸ = 0.125
+    θ = 0.75
+    ρ_ν = 0.5
+    ρ_z = 0.5
+    ρ_a = 0.9
+    β = 0.99
+    η = 3.77
+    α = 0.25
+    ϵ = 9
+    τ = 0
+    std_a = .01
+    std_z = .05
+    std_nu = .0025
+end
+```
 
 **Example with single input difference:**
 
@@ -136,9 +188,8 @@ The `data` argument [Type: `KeyedArray{Float64}`] contains the data used for fil
 Plotting model estimates with `Symbol`s as variable names can be done as follows, but here the way to load the data is shown again for completeness, and can be done in various ways:
 
 ```julia
+dat = CSV.read(file, DataFrame)
 variable_names = Symbol.("log_".*names(dat))
-
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
 data = KeyedArray(Array(dat)',Variable = variable_names, Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -148,9 +199,8 @@ plot_model_estimates(FS2000, data)
 The same can be done with `String`s as variable names:
 
 ```julia
+dat = CSV.read(file, DataFrame)
 variable_names = "log_".*names(dat)
-
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
 data = KeyedArray(Array(dat)',Variable = variable_names, Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -160,7 +210,7 @@ plot_model_estimates(FS2000, data)
 A useful feature is that the second dimension of the `KeyedArray` can be used to customize the x-axis labels of the plots. The following example shows how to create date labels for quarterly data starting from 1960-01-01:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)', Variable = Symbol.("log_".*names(dat)), Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -201,7 +251,7 @@ By default, the data is assumed to be in levels (`data_in_levels = true`). If th
 The previously shown example uses data in levels, so that it is compatible with the default setting:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)', Variable = "log_".*names(dat), Time = 1:size(dat)[1])
 data = log.(data)
 

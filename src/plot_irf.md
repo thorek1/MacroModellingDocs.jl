@@ -2,7 +2,14 @@
 
 Calling `plot_irf` computes IRFs for **every exogenous shock** and **every endogenous variable** by default, using the model's default solution method (first-order perturbation) and a **one-standard-deviation positive** shock.
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "AxisKeys"])`) and loaded:
+
+```julia
+using MacroModelling, AxisKeys
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Gali_2015_chapter_3_nonlinear begin

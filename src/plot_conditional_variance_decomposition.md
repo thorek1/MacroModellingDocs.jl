@@ -2,7 +2,14 @@
 
 The `plot_conditional_variance_decomposition` function visualizes the forecast error variance decomposition (FEVD), showing how much of the variance in forecast errors for each variable can be attributed to different shocks over various forecast horizons.
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots"])`) and loaded:
+
+```julia
+using MacroModelling
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Smets_Wouters_2007_linear begin

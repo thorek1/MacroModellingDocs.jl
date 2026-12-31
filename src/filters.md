@@ -1,5 +1,39 @@
 # Filters
 
+!!! note "In short"
+    To estimate a model, the package needs to know how well a set of parameter values explains the data. This number is the loglikelihood, and the method which calculates it is called a filter. For most applications the default is the right choice: the Kalman filter (`:kalman`) for linear (first order) solutions and the inversion filter (`:inversion`) for higher order solutions. The rest of this page is a technical reference for users who need other filters. It assumes knowledge of state space models. The [Glossary](@ref) explains the basic terms.
+
+## Example
+
+The code examples on this page use the following model and data. The data is simulated from the model itself.
+
+```julia
+using MacroModelling, Random
+
+@model model begin
+    1 / c[0] = (β / c[1]) * (α * exp(z[1]) * k[0]^(α - 1) + (1 - δ))
+    c[0] + k[0] = (1 - δ) * k[-1] + q[0]
+    q[0] = exp(z[0]) * k[-1]^α
+    z[0] = ρ * z[-1] + σ * ϵ[x]
+end
+
+@parameters model begin
+    σ = 0.01
+    ρ = 0.2
+    δ = 0.02
+    α = 0.5
+    β = 0.95
+end
+
+Random.seed!(1)
+data = simulate(model)([:k], :, :simulate)       # observed series: capital, 40 periods
+parameters = copy(model.parameter_values)
+
+get_loglikelihood(model, data, parameters)       # higher is better
+```
+
+## Overview
+
 Every likelihood in `MacroModelling.jl` answers the same question: given the model, the parameters, and the data, how plausible is what we observed? They differ in *how they deal with the states we cannot see*.
 
 The model is a state-space system. The solution gives a transition,

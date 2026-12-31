@@ -1,12 +1,19 @@
 # Calibration / method of moments - Gali (2015)
 
-This tutorial is intended to show the workflow to calibrate a model using the method of moments. The tutorial is based on a standard model of monetary policy and will showcase the use of gradient based optimisers and 2nd and 3rd order pruned solutions.
+This tutorial is intended to show the workflow to calibrate a model using the method of moments. Calibration means to choose the parameter values such that the model matches certain targets, e.g. the mean or the standard deviation of a variable in the data (these statistics are called moments). The tutorial is based on a standard model of monetary policy and will showcase the use of gradient based optimisers and 2nd and 3rd order pruned solutions.
+
+The tutorial assumes that the reader knows the content of the tutorial [First model - simple RBC](@ref). It uses the packages `Optim` and `LineSearches` for the optimisation. Install the packages once with:
+
+```julia
+using Pkg
+Pkg.add(["MacroModelling", "Optim", "LineSearches"])
+```
 
 ## Define the model
 
 The first step is always to name the model and write down the equations. For the [gali2015; Chapter 3](@citet) this would go as follows:
 
-```@setup tutorial_2
+```@setup tutorial_3
 ENV["GKSwstype"] = "100"
 using Random
 Random.seed!(30)
@@ -142,7 +149,7 @@ get_covariance(Gali_2015)
 
 ### Parameter sensitivities
 
-Before calibrating the model, examine how parameter changes affect model moments. MacroModelling.jl provides partial derivatives of model moments with respect to model parameters. This model is medium-sized, and derivatives are shown automatically. In this example, the sensitivity of the mean of all variables with respect to the production function parameter `σ` can be obtained like this:
+Before calibrating the model, examine how parameter changes affect model moments. MacroModelling.jl provides partial derivatives of model moments with respect to model parameters. This model is medium-sized, and derivatives are shown automatically. In this example, the sensitivity of the mean of all variables with respect to `σ`, the inverse of the elasticity of intertemporal substitution (how strongly households want to avoid changes of consumption over time), can be obtained like this:
 
 ```@repl tutorial_3
 get_mean(Gali_2015, parameter_derivatives = :σ)
@@ -252,7 +259,7 @@ For example the mean for the pruned second order solution can be obtained as fol
 get_mean(Gali_2015, parameter_derivatives = [:σ, :std_a, :α], variables = [:W_real,:Pi], algorithm = :pruned_second_order)
 ```
 
-Note that the mean of real wages is lower, while inflation is higher. The effect of volatility can be seen with the partial derivatives for the shock standard deviations being non-zero. Larger shocks sizes drive down the mean of real wages while they increase inflation.
+Note that the mean of real wages is lower, while inflation is higher. The effect of volatility can be seen with the partial derivatives for the shock standard deviations being non-zero. Larger shock sizes drive down the mean of real wages while they increase inflation.
 
 The mean of the variables does not change if pruned third order perturbation is used by construction but the standard deviation does. Consider the standard deviations for the pruned second order solution first:
 
@@ -268,7 +275,7 @@ At third order the results are:
 get_std(Gali_2015, parameter_derivatives = [:σ, :std_a, :α], variables = [:W_real,:Pi], algorithm = :pruned_third_order)
 ```
 
-standard deviations of inflation is more than two times as high and for real wages it is also substantially higher. Furthermore, standard deviations of shocks matter even more for the volatility of the endogenous variables.
+the standard deviation of inflation is more than two times as high and for real wages it is also substantially higher. Furthermore, standard deviations of shocks matter even more for the volatility of the endogenous variables.
 
 These results make it clear that capturing the nonlinear interactions by using nonlinear solutions has important implications for the model moments and by extension the model dynamics.
 
@@ -309,7 +316,7 @@ the calculations take substantially longer and the solution does not get as clos
 sol.minimizer
 ```
 
-lower than for the linear solution case and the theoretical moments given these parameter are:
+lower than for the linear solution case and the theoretical moments given these parameters are:
 
 ```@repl tutorial_3
 get_statistics(Gali_2015, sol.minimizer, algorithm = :pruned_third_order, parameters = [:α, :std_a], mean = [:W_real], standard_deviation = [:Pi])

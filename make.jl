@@ -27,6 +27,15 @@ doctest_filters = [
     r" +" => " ",
 ]
 
+# Create the plots in src/assets again, so that the pictures correspond to the current
+# version of the package. This runs in a separate Julia process from the folder which
+# contains docs/ (generate_plots.jl uses paths relative to it). Set the environment
+# variable DOCS_SKIP_PLOTS=true to use the committed pictures for a quicker build.
+if get(ENV, "DOCS_SKIP_PLOTS", "false") != "true"
+    plot_script = joinpath(@__DIR__, "generate_plots.jl")
+    run(Cmd(`$(Base.julia_cmd()) --project=$(@__DIR__) $plot_script`, dir = dirname(@__DIR__)))
+end
+
 # doctest(MacroModelling, fix=true)
 
 makedocs(
@@ -75,6 +84,7 @@ makedocs(
             ],
         # "Model syntax" => "dsl.md",
         "API" => "api.md",
+        "Glossary" => "glossary.md",
         "Index" => "call_index.md",
     ],
     warnonly = true,

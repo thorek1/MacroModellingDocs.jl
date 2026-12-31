@@ -2,7 +2,14 @@
 
 Conditional forecasting allows generating model projections conditional on future paths for endogenous variables or exogenous shocks. The conditions are fulfilled by contemporaneous shocks only and there is no effect today from conditions in the future. The `plot_conditional_forecast` function visualizes these conditional forecasts, showing how the model variables evolve.
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "AxisKeys"])`) and loaded:
+
+```julia
+using MacroModelling, AxisKeys, SparseArrays
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Gali_2015_chapter_3_nonlinear begin

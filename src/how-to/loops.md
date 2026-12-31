@@ -2,6 +2,8 @@
 
 Programmatic model writing is a powerful tool to write complex models using concise code. More specifically, the `@model` and `@parameters` macros allow for the use of indexed variables and for-loops.
 
+The page assumes that the reader knows the content of the tutorial [First model - simple RBC](@ref). The short code examples without the `julia>` prompt are not complete programs: they show lines which are written inside the `@model` or `@parameters` block. The examples with the `julia>` prompt are complete and can be run.
+
 ## Model block
 
 ### for loops for time indices

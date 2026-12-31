@@ -8,7 +8,14 @@ In the case of pruned higher order solutions there are as many (latent) state ve
 
 If the model contains occasionally binding constraints and `ignore_obc = false` they are enforced with a piecewise perturbation solution. See [How the constraints are enforced](@ref).
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots"])`) and loaded:
+
+```julia
+using MacroModelling
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Gali_2015_chapter_3_nonlinear begin
