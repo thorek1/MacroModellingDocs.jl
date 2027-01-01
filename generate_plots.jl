@@ -892,8 +892,14 @@ plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :pruned_third_order,
     save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :solution_error_orders)
 
-plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, decomposition = true,
-    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :solution_error_decomposition)
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    error_type = :approximation)
+
+plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
+    error_type = :risk,
+    save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :solution_error_types)
 
 
 # Plot with baseline parameters
