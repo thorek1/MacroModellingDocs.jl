@@ -2497,6 +2497,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
 
 ## Solution Algorithm
 
+Random.seed!(10) # with some random data the second order inversion filter finds no shocks
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      sim_data,

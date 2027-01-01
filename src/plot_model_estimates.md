@@ -614,9 +614,11 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
 
 ![Gali 2015 model estimates - second order](assets/estimates_second_order__Gali_2015_chapter_3_nonlinear__2.png)
 
+`simulate` draws new random data each time. With some draws the higher order inversion filter cannot find shocks which reproduce the data. It then reports `Inversion filter failed at step ...` and the estimates after that step are not valid. In that case, simulate the data again. Call `import Random; Random.seed!(10)` before `simulate` to get the same data in each run.
+
 The most notable difference is that at second order, dynamics are observed for `S`, which remains constant at first order (under certainty equivalence). Additionally, the steady state levels change because the stochastic steady state incorporates risk effects (see horizontal lines). This has consequences for the conditions as they are in levels.
 
-To compare the two solution methods side by side, use `plot_conditional_forecast!` to add to an existing plot:
+To compare the two solution methods side by side, use `plot_model_estimates!` to add to an existing plot:
 
 ```julia
 plot_model_estimates(Gali_2015_chapter_3_nonlinear,
