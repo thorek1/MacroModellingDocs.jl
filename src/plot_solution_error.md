@@ -36,7 +36,7 @@ plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
 
 ![Gali 2015 solution error](assets/solution_error__Gali_2015_chapter_3_nonlinear__A__1.png)
 
-The first subplot shows the largest error of all equations. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown.
+The first three subplots summarise the errors at each value of the state: the largest, the mean and the median over the equations that have a subplot of their own. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown and do not count in the mean and the median.
 
 ## Compare solutions with `plot_solution_error!`
 
