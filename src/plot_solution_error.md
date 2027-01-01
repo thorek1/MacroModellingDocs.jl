@@ -18,7 +18,7 @@ and consumption this is ``|c^{*}_t / c_t - 1|``, where ``c^{*}_t = 1 / E_t[\beta
 
 Each equation uses the variable of the present period with the largest effect on it at the steady state. The y-axis names the variable. For variables that are 0 in the steady state (and for the auxiliary variables of occasionally binding constraints) the change is in levels, e.g. ``|\Delta x|``.
 
-The plots show the logarithm to base 10 of the absolute error: -2 is an error of 1 %, -4 one of 0.01 %. A sharp dip marks a state where the error changes its sign. A dot shows the error of each solution at its relevant steady state. Where the solution is exact there, the line goes down to 1e-12 and the dot is at this value. Dots at the same point are drawn inside each other.
+The plots show the logarithm to base 10 of the absolute error: -2 is an error of 1 %, -4 one of 0.01 %. A sharp dip marks a state where the error changes its sign. A dot shows the error of each solution at its relevant steady state. Where the solution is exact there, the line goes down to 1e-12 and the dot is at this value.
 
 To see the residuals in the units of the equations use `dimensionless = false`:
 
