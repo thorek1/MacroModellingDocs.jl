@@ -932,7 +932,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                           parameters = Dict(10 => :β => 0.97))
 ```
 
-![Gali 2015 conditional forecast - break point](../assets/cnd_fcst_break_point__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - break point](assets/cnd_fcst_break_point__Gali_2015_chapter_3_nonlinear__1.png)
 
 The parameters defined previously apply until period 9 and from period 10 onwards `β` is 0.97. The black line shows the relevant steady state, which steps to its new value in period 10. The shocks that fulfil the conditions of a period use the parameters of this period, and agents do not anticipate the change.
 

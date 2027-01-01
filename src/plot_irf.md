@@ -939,7 +939,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock with a break point](../assets/break_point_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with a break point](assets/break_point_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The parameters defined previously apply until period 9 and from period 10 onwards `β` is 0.97. The black line shows the relevant steady state, which steps to its new value in period 10, and the right axis shows the deviation from the steady state before the first break point. The output continues for `periods` periods after the last break point.
 

@@ -447,7 +447,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
 plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
 ```
 
-![Gali 2015 model estimates - initial state](../assets/estimates_init_state__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - initial state](assets/estimates_init_state__Gali_2015_chapter_3_nonlinear__1.png)
 
 In the legend, `nothing` stands for the default start, and `#1` for the given state. Without `initial_state`, the filter assumes that `A` starts around its steady state, and therefore explains a part of the low output with other shocks. The difference between the two estimates becomes smaller over time.
 
@@ -457,7 +457,7 @@ In the shock decomposition, the effect of `initial_state` is part of the initial
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
 ```
 
-![Gali 2015 model estimates - shock decomposition with an initial state](../assets/estimates_init_state_decomposition__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - shock decomposition with an initial state](assets/estimates_init_state_decomposition__Gali_2015_chapter_3_nonlinear__2.png)
 
 The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept `initial_state` in the same way, and `get_loglikelihood` takes it as positional argument after the parameter values.
 
@@ -981,7 +981,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      parameters = Dict(20 => :β => 0.985))
 ```
 
-![Gali 2015 model estimates - break point](../assets/estimates_break_point__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - break point](assets/estimates_break_point__Gali_2015_chapter_3_nonlinear__2.png)
 
 The parameters defined previously apply until period 19 and from period 20 onwards `β` is 0.985. All values are relative to the relevant steady state before the first break point. The shock decomposition has one more component, `Break points`, which is the path of the model without shocks. The contribution of a shock is the difference between the paths with and without this shock. The forecast uses the parameters of the last period of the sample. With `shock_decomposition = false`, the black line shows the relevant steady state, which steps to its new value at the break point.
 
