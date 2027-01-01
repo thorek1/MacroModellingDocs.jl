@@ -66,6 +66,6 @@ The other formats are `:pdf` (default), `:png`, `:svg`, `:eps`, and `:json`. The
 
 ### Differences to GR
 
-- A figure has one legend. It sits where GR puts the legend, and Plotly decides how its entries are arranged.
+- A figure has one legend, in the place of the GR legend and with the same entries, title, and columns. It is drawn as part of the figure: clicking on it does not hide lines.
 - The marker for conditions in conditional forecasts is a pentagon instead of a star.
 - `plot_attributes` are passed to Plots.jl for both backends, but not every attribute has an effect in Plotly. The margins around the panels are larger by default.
