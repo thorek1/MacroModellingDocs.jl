@@ -2506,6 +2506,21 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.00
                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_filter_free)
 
 
+## Initial state
+
+init_state = get_irf(Gali_2015_chapter_3_nonlinear, shocks = :none, variables = :all, periods = 1, levels = true)
+init_state(:A,:,:) .= 0.9
+
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, initial_state = vec(init_state))([:Y],:,:simulate)
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
+
+plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_init_state)
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_init_state_decomposition)
+
+
 ## Presample periods
 
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)

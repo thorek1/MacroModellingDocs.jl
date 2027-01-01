@@ -371,6 +371,46 @@ The band does not need a shock path. With a filter it can be added with the keyw
 
 A shock path can be combined with [parameters that change over time](how-to/break_points.md#Counterfactuals-with-a-given-path-of-shocks). The model is then simulated along the path with the parameters of each period.
 
+## Initial state
+
+The `initial_state` argument [Default: `[0.0]`, Type: `Union{Vector{Vector{Float64}},Vector{Float64}}`] sets the state of the model before the first period of the sample (before the warmup periods, if there are any). By default, the estimates start from the relevant steady state, or from the ergodic mean with the quadratic, cubic, and Ivashchenko Kalman filters. All filters and filter-free shock paths use it, and the section on [the initial state of the filters](filters.md#The-initial-state) describes how each filter does so. The format is the same as for IRFs (see [initial state of IRFs](plot_irf.md#Initial-State)).
+
+For example, the following sample starts in a deep recession, in which the technology level `A` is 10 % below its steady state:
+
+```julia
+init_state = get_irf(Gali_2015_chapter_3_nonlinear,
+    shocks = :none,
+    variables = :all,
+    periods = 1,
+    levels = true)
+
+init_state(:A,:,:) .= 0.9
+
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, initial_state = vec(init_state))([:Y],:,:simulate)
+```
+
+The first estimates start from the steady state, and the second ones from the state which generated the data:
+
+```julia
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
+
+plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
+```
+
+![Gali 2015 model estimates - initial state](../assets/estimates_init_state__Gali_2015_chapter_3_nonlinear__1.png)
+
+In the legend, `nothing` stands for the default start, and `#1` for the given state. Without `initial_state`, the filter assumes that `A` starts around its steady state, and therefore explains a part of the low output with other shocks. The difference between the two estimates becomes smaller over time.
+
+In the shock decomposition, the effect of `initial_state` is part of the initial value:
+
+```julia
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
+```
+
+![Gali 2015 model estimates - shock decomposition with an initial state](../assets/estimates_init_state_decomposition__Gali_2015_chapter_3_nonlinear__2.png)
+
+The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept `initial_state` in the same way, and `get_loglikelihood` takes it as positional argument after the parameter values.
+
 ## Presample periods
 
 The `presample_periods` argument [Default: `0`, Type: `Int`] specifies the number of periods at the beginning of the data that are not shown in the plots but are used for filtering. This is useful if the goal is to view only later periods in the sample, while still using the earlier periods for filtering.
