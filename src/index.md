@@ -8,10 +8,27 @@ These kinds of models describe the behaviour of a macroeconomy and are particula
 
 The goal of this package is to reduce coding time and speed up model development by providing functions for working with discrete-time DSGE models. The user-friendly syntax, automatic variable declaration, and effective steady state solver facilitate fast prototyping of models. Furthermore, the package allows the user to work with nonlinear model solutions (up to third order (pruned) perturbation) and estimate the model using gradient based samplers (e.g. NUTS, or HMC). Currently, `DifferentiableStateSpaceModels.jl` is the only other package providing functionality to estimate using gradient based samplers but they use the start-of-period timing convention instead of the end-of-period timing convention used in most other packages. The target audience for the package includes central bankers, regulators, graduate students, and others working in academia with an interest in DSGE modelling.
 
+## Where to start
+
+| Goal | Page |
+|:---|:---|
+| Install Julia and the package, and run a first model | [Installation](@ref) |
+| Write and analyse a small model step by step (recommended first tutorial) | [First model - simple RBC](@ref) |
+| Work with a larger model | [Work with a complex model - Smets and Wouters (2003)](@ref) |
+| Find parameter values which match targets | [Calibration / method of moments - Gali (2015)](@ref) |
+| Estimate the parameters with data | [Estimate a simple model - Schorfheide (2000)](@ref) |
+| Create and customise plots | [Plotting](@ref) |
+| Look up a term | [Glossary](@ref) |
+| Look up a function | [API](@ref) |
+
+Knowledge of basic macroeconomics is useful, but no prior knowledge of Julia is necessary.
+
+## Features
+
 As of now the package can:
 
 - parse a model written with user friendly syntax (variables are followed by time indices `...[2], [1], [0], [-1], [-2]...`, or `[x]` for shocks)
-- (tries to) solve the model only knowing the model equations and parameter values (no steady state file needed; possibility to define custom steady state function)
+- solve the model only knowing the model equations and parameter values (in most cases no steady state file is needed; a custom steady state function can be provided)
 - calculate **first, second, and third order (pruned) perturbation** solutions (see [villemot2011solving](@citet), [andreasen2018pruning](@citet) and [levintal2017fifth](@citet)) using symbolic derivatives
 - handle **occasionally binding constraints** for linear and nonlinear solutions
 - calculate (generalised) impulse response functions, simulate the model, or do conditional forecasts for linear and nonlinear solutions
@@ -33,7 +50,7 @@ The former has to do with the fact that solving systems of nonlinear equations i
 
 The latter has to do with the fact that julia code is fast once compiled, and that the package can spend more time finding the non-stochastic steady state. This means that it takes more time from executing the code to define the model and parameters for the first time to seeing the first plots than with most other packages. But, once the functions are compiled and the non-stochastic steady state has been found the user can benefit from the object oriented nature of the package and generate outputs or change parameters very fast.
 
-The package contains the following models in the `models` folder:
+The package contains the following models in the [`models` folder](https://github.com/thorek1/MacroModelling.jl/tree/main/models). To use one of them, download the file and run `include("FS2000.jl")` (with the name of the file) after `using MacroModelling`:
 
 - [Aguiar and Gopinath (2007)](https://www.journals.uchicago.edu/doi/10.1086/511283) `Aguiar_Gopinath_2007.jl`
 - [Ascari and Sbordone (2014)](https://www.aeaweb.org/articles?id=10.1257/jel.52.3.679) `Ascari_Sbordone_2014.jl`

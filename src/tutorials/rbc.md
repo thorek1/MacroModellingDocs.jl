@@ -1,6 +1,15 @@
 # First model - simple RBC
 
-This tutorial walks through the steps of writing down a model and analysing it. Prior knowledge of DSGE models and their solution in practical terms (e.g. having used a mod file with dynare) is useful in understanding this tutorial. For the purpose of this tutorial a simplified version of a real business cycle (RBC) model is used. The model laid out below examines capital accumulation, consumption, and random technological progress. Households maximise lifetime utility from consumption, weighing current against future consumption. Firms produce using capital and a stochastic technology factor, setting capital rental rates based on marginal productivity. The model integrates households' decisions, firms' production, and random technological shifts to understand economic growth and dynamics.
+This tutorial walks through the steps of writing down a model and analysing it. It does not require prior knowledge of DSGE models or Julia. The [Glossary](@ref) explains the technical terms, and the [Installation](@ref) page explains how to run the code. The section with the derivation of the equations can be skipped by readers who mainly want to use the package.
+
+The tutorial uses the packages `MacroModelling`, `StatsPlots` (for plots), and `AxisKeys` (for tables with labels). Install them once with:
+
+```julia
+using Pkg
+Pkg.add(["MacroModelling", "StatsPlots", "AxisKeys"])
+```
+
+For the purpose of this tutorial a simplified version of a real business cycle (RBC) model is used. The model laid out below examines capital accumulation, consumption, and random technological progress. Households maximise lifetime utility from consumption, weighing current against future consumption. Firms produce using capital and a stochastic technology factor, setting capital rental rates based on marginal productivity. The model integrates households' decisions, firms' production, and random technological shifts to understand economic growth and dynamics.
 
 ## RBC - derivation of model equations
 
@@ -85,7 +94,9 @@ z_{t} = \rho^z z_{t-1} + \sigma^z \epsilon^z_{t}
 
 The first step is always to name the model and write down the equations. Taking the RBC model described above this would go as follows.
 
-First, the package is loaded and then the [`@model`](@ref) macro is used to define the model. The first argument after [`@model`](@ref) is the model name and will be the name of the object in the global environment containing all information regarding the model. The second argument to the macro are the equations, which are written down between `begin` and `end`. One equation per line and timing of endogenous variables are expressed in the square brackets following the variable name. Exogenous variables (shocks) are followed by a keyword in square brackets indicating them being exogenous (in this case `[x]`). Note that names can leverage julias unicode capabilities (`alpha` can be written as `α`).
+First, the package is loaded and then the [`@model`](@ref) macro is used to define the model. The first argument after [`@model`](@ref) is the model name and will be the name of the object in the global environment containing all information regarding the model. The second argument to the macro are the equations, which are written down between `begin` and `end`. One equation per line and timing of endogenous variables are expressed in the square brackets following the variable name. Exogenous variables (shocks) are followed by a keyword in square brackets indicating them being exogenous (in this case `[x]`). For example, `k[-1]` is the capital stock of the previous period, `c[0]` is consumption in the present period, and `c[1]` is expected consumption in the next period.
+
+Note that names can leverage julia's unicode capabilities (`alpha` can be written as `α`). In the Julia REPL and in VS Code, type `\alpha` and press the Tab key to get `α` (`\beta` for `β`, `\delta` for `δ`, `\rho` and `\^z` for `ρᶻ`, `\sigma` and `\^z` for `σᶻ`, `\epsilon` and `\^z` for `ϵᶻ`).
 
 ```@setup tutorial_1
 ENV["GKSwstype"] = "100"
@@ -104,9 +115,9 @@ using MacroModelling
 end
 ```
 
-After the model is parsed some info on the model variables, and parameters are displayed.
+After the model is parsed some info on the model variables and parameters is displayed.
 
-## Define the parameters
+## [Define the parameters](@id rbc_define_parameters)
 
 Next the parameters of the model need to be added. The macro [`@parameters`](@ref) takes care of this:
 
@@ -120,11 +131,13 @@ Next the parameters of the model need to be added. The macro [`@parameters`](@re
 end
 ```
 
-Parameter definitions are similar to assigning values in julia. Note that one parameter definition per line is required.
+Parameter definitions are similar to assigning values in julia. Note that one parameter definition per line is required. The parameters have the following meaning: `σᶻ` is the size (standard deviation) of the technology shocks, `ρᶻ` is the persistence of technology, `δ` is the share of capital which wears out per period, `α` determines the contribution of capital to production, and `β` measures how much households value the future compared to the present.
 
-Given the equations and parameters, the package will first attempt to solve the system of nonlinear equations symbolically (including possible calibration equations - see next tutorial for an example). If an analytical solution is not possible, numerical solution methods are used to try and solve it. There is no guarantee that a solution can be found, but it is highly likely, given that a solution exists. The problem setup tries to incorporate parts of the structure of the problem, e.g. bounds on variables: if one equation contains `log(k)` it must be that `k > 0`. Nonetheless, the user can also provide useful information such as variable bounds or initial guesses. Bounds can be set by adding another expression to the parameter block e.g.: `c > 0`. Large values are typically a problem for numerical solvers. Therefore, providing a guess for these values will increase the speed of the solver. Guesses can be provided as a `Dict` after the model name and before the parameter definitions block, e.g.: `@parameters RBC guess = Dict(k => 10) begin ... end`.
+Given the equations and parameters, the package will first attempt to solve the system of nonlinear equations symbolically (including possible calibration equations - see the [next tutorial](sw03.md) for an example). If an analytical solution is not possible, numerical solution methods are used to try and solve it. There is no guarantee that a solution can be found, but it is highly likely, given that a solution exists. The problem setup tries to incorporate parts of the structure of the problem, e.g. bounds on variables: if one equation contains `log(k)` it must be that `k > 0`. Nonetheless, the user can also provide useful information such as variable bounds or initial guesses. Bounds can be set by adding another expression to the parameter block e.g.: `c > 0`. Large values are typically a problem for numerical solvers. Therefore, providing a guess for these values will increase the speed of the solver. Guesses can be provided as a `Dict` after the model name and before the parameter definitions block, e.g.: `@parameters RBC guess = Dict(k => 10) begin ... end`.
 
 ### Delayed parameter definition
+
+This section describes an option for advanced users and can be skipped on a first read.
 
 Not all parameters need to be defined in the `@parameters` macro. Calibration equations (using the `|` syntax) and parameters defined as functions of other parameters must be declared here, but simple parameter value assignments (e.g., `α = 0.5`) can be deferred and provided later by passing them to any function that accepts the `parameters` argument (e.g., `get_irf`, `get_steady_state`, `simulate`).
 
@@ -133,7 +146,6 @@ Not all parameters need to be defined in the `@parameters` macro. Calibration eq
 The example above with delayed parameter definition would work as follows. The model is defined as before:
 
 ```@repl tutorial_1
-using MacroModelling
 @model RBC_delayed begin
     1  /  c[0] = (β  /  c[1]) * (α * exp(z[1]) * k[0]^(α - 1) + (1 - δ))
 
@@ -175,17 +187,17 @@ plot_irf(RBC)
 
 When the model is solved the first time (in this case by calling [`plot_irf`](@ref)), the package breaks down the steady state problem into independent blocks and first attempts to solve them symbolically and if that fails numerically.
 
-The plot shows the responses of the endogenous variables (`c`, `k`, `q`, and `z`) to a one standard deviation positive (indicated by Shock⁺ in chart title) unanticipated shock in  `eps_z`. Therefore there are as many subplots as there are combinations of shocks and endogenous variables (which are impacted by the shock). Plots are composed of up to 9 subplots and the plot title shows the model name followed by the name of the shock and which plot is being displayed out of the plots for this shock (e.g. (1/3) means the first out of three plots for this shock is shown). Subplots show the sorted endogenous variables with the left y-axis showing the level of the respective variable and the right y-axis showing the percent deviation from the SS (if variable is strictly positive). The horizontal black line marks the SS.
+The plot shows the responses of the endogenous variables (`c`, `k`, `q`, and `z`) to a one standard deviation positive (indicated by Shock⁺ in chart title) unanticipated shock in `ϵᶻ`. In this example technology is higher than normal in the first period. As a result output `q` and consumption `c` increase, households save a part of the additional output, and the capital stock `k` increases. Afterwards all variables return slowly to their steady state. Therefore there are as many subplots as there are combinations of shocks and endogenous variables (which are impacted by the shock). Plots are composed of up to 9 subplots and the plot title shows the model name followed by the name of the shock and which plot is being displayed out of the plots for this shock (e.g. (1/3) means the first out of three plots for this shock is shown). Subplots show the sorted endogenous variables with the left y-axis showing the level of the respective variable and the right y-axis showing the percent deviation from the SS (if variable is strictly positive). The horizontal black line marks the SS.
 
 ## Explore other parameter values
 
-Experimenting with the model can be especially insightful in the early phase of development. The package facilitates this process as much as possible. Typically, users try different parameter values to see how the IRFs change. This can be done by using the `parameters` argument of the [`plot_irf`](@ref) function. Pass a Pair with the `Symbol` of the parameter (prefixed by `:`) and its new value to the `parameter` argument (for example `:α => 0.3`).
+Experimenting with the model can be especially insightful in the early phase of development. The package facilitates this process as much as possible. Typically, users try different parameter values to see how the IRFs change. This can be done by using the `parameters` argument of the [`plot_irf`](@ref) function. Pass a Pair with the `Symbol` of the parameter (prefixed by `:`) and its new value to the `parameters` argument (for example `:α => 0.3`).
 
 ```@repl tutorial_1
 plot_irf(RBC, parameters = :α => 0.3)
 ```
 
-![IRF plot](../assets/tutorial_irf_alpha_0_3__RBC__ϵᶻ__1.png)
+![RBC IRF with alpha = 0.3](../assets/tutorial_irf_alpha_0_3__RBC__ϵᶻ__1.png)
 
 First, the package finds the new steady state, solves the model dynamics around it and saves the new parameters and solution in the model object. Second, note that the shape of the curves in the plot and the y-axis values changed. Updating the plot for new parameters is significantly faster than calling it the first time. This is because the first call triggers compilations of the model functions, and once compiled the user benefits from the performance of the specialised compiled code.
 
@@ -242,7 +254,7 @@ Next to the SS the model implied standard deviations of the model can also be di
 get_standard_deviation(RBC, parameters = (:α => 0.5, :β => .95))
 ```
 
-The function returns the model implied standard deviations of the model variables and their derivatives with respect to the model parameters. For example, the derivative of the standard deviation of `c` with resect to `δ` is -0.384. In other words, the standard deviation of `c` decreases with increasing `δ`.
+The function returns the model implied standard deviations of the model variables and their derivatives with respect to the model parameters. For example, the derivative of the standard deviation of `c` with respect to `δ` is -0.384. In other words, the standard deviation of `c` decreases with increasing `δ`.
 
 ### Correlations
 
@@ -268,7 +280,7 @@ A further insightful output are the policy and transition functions of the first
 get_solution(RBC)
 ```
 
-The solution provides information about how past states and present shocks impact present variables. The first row contains the SS for the variables denoted in the columns. The second to last rows contain the past states, with the time index `₍₋₁₎`, and present shocks, with exogenous variables denoted by `₍ₓ₎`. For example, the immediate impact of a shock to `eps_z` on `q` is 0.0688.
+The solution provides information about how past states and present shocks impact present variables. The first row contains the SS for the variables denoted in the columns. The second to last rows contain the past states, with the time index `₍₋₁₎`, and present shocks, with exogenous variables denoted by `₍ₓ₎`. For example, the immediate impact of a shock to `ϵᶻ` on `q` is 0.0688.
 
 There is also the possibility to visually inspect the solution. Note that the `StatsPlots` package needs to be imported once before the first plot. The [`plot_solution`](@ref) function can be used:
 
@@ -303,7 +315,7 @@ which returns the simulated data in levels in a 3-dimensional `KeyedArray` (prov
 
 Conditional forecasting is a useful tool to incorporate for example forecasts into a model and then add shocks on top.
 
-For example the model dynamics might be of interest given a path for `c` for the first 4 quarters and the next quarter a negative shock to `eps_z` arrives. This can be implemented using the `get_conditional_forecast` function and visualised with the `plot_conditional_forecast` function.
+For example the model dynamics might be of interest given a path for `c` for the first 4 quarters and the next quarter a negative shock to `ϵᶻ` arrives. This can be implemented using the `get_conditional_forecast` function and visualised with the `plot_conditional_forecast` function.
 
 First, the conditions on the endogenous variables are defined as deviations from the non-stochastic steady state (`c` in this case) using a `KeyedArray` from the `AxisKeys` package (check [`get_conditional_forecast`](@ref) for other ways to define the conditions):
 
@@ -315,7 +327,7 @@ conditions[1:4] .= [-.01,0,.01,.02];
 
 Note that all other endogenous variables not part of the `KeyedArray` (provided by the `AxisKeys` package) are also not conditioned on.
 
-Next, the conditions on the shocks (`eps_z` in this case) are defined using a `SparseArrayCSC` from the `SparseArrays` package (check [`get_conditional_forecast`](@ref) for other ways to define the conditions on the shocks):
+Next, the conditions on the shocks (`ϵᶻ` in this case) are defined using a `SparseArrayCSC` from the `SparseArrays` package (check [`get_conditional_forecast`](@ref) for other ways to define the conditions on the shocks):
 
 ```@repl tutorial_1
 using SparseArrays

@@ -2,6 +2,8 @@
 
 Occasionally binding constraints are a form of nonlinearity frequently used to model effects like the zero lower bound on interest rates, or borrowing constraints. Perturbation methods are not able to capture them as they are local approximations. Nonetheless, there are ways to combine the speed of perturbation solutions and the flexibility of occasionally binding constraints. `MacroModelling.jl` provides a convenient way to write down the constraints and enforces them automatically with a piecewise perturbation solution of order 1 to 3. The section [How the constraints are enforced](@ref) describes the method.
 
+This guide assumes that the reader knows the content of the tutorial [First model - simple RBC](@ref). The packages `MacroModelling`, `StatsPlots`, and `AxisKeys` are necessary to run the code.
+
 This guide will demonstrate how to write down models containing occasionally binding constraints (e.g. effective lower bound and borrowing constraint), show some potential problems the user may encounter and how to overcome them, and go through some use cases.
 
 Common problems that may occur are that no perturbation solution is found, or that the algorithm cannot find a path which respects the constraint equation. The former has to do with the fact that occasionally binding constraints can give rise to more than one steady state but only one is suitable for a perturbation solution. The latter has to do with the dynamics of the model and the fact that the constraint must stop binding within a finite number of periods.
@@ -130,13 +132,13 @@ SS(Gali_2015_chapter_3_obc)
 SS(Gali_2015_chapter_3_obc)(:R,:)
 ```
 
-There are a few things to note here. First, the NSSS values of the auxiliary variables related to the occasionally binding constraint are shown. Second, the NSSS value of `R` is 1.010101, and thereby the effective lower bound (ELB) is not binding in the NSSS. If the ELB were not binding, then the NSSS would not be a viable approximation point for perturbation. A perturbation solution can only be found if the effective lower bound is not binding in NSSS. Calling `get_solution` reveals that there is a stable solution at this NSSS:
+There are a few things to note here. First, the NSSS values of the auxiliary variables related to the occasionally binding constraint are shown. Second, the NSSS value of `R` is 1.010101, and thereby the effective lower bound (ELB) is not binding in the NSSS. If the ELB were binding, then the NSSS would not be a viable approximation point for perturbation. A perturbation solution can only be found if the effective lower bound is not binding in NSSS. Calling `get_solution` reveals that there is a stable solution at this NSSS:
 
 ```@repl howto_obc
 get_solution(Gali_2015_chapter_3_obc)
 ```
 
-In case of a model or parameterisation that results in a NSSS where the ELB is binding, it is possible to add a restriction on the NSSS values so that the NSSS with binding ELB is excluded. With the above model, in order to exclude the non-viable NSSS the values of `R` needs to be restricted to be larger than the effective lower bound. This can be done by adding a constraint on the variable in the `@parameter` section. The model can be redefined:
+In case of a model or parameterisation that results in a NSSS where the ELB is binding, it is possible to add a restriction on the NSSS values so that the NSSS with binding ELB is excluded. With the above model, in order to exclude the non-viable NSSS the values of `R` needs to be restricted to be larger than the effective lower bound. This can be done by adding a constraint on the variable in the `@parameters` section. The model can be redefined:
 
 ```@repl howto_obc
 @model Gali_2015_chapter_3_obc begin
@@ -289,6 +291,7 @@ As can be seen `R` remains above the effective lower bound in the first period.
 Next, the model is simulated using a series of shocks. E.g. three positive shocks to `eps_z` in periods 5, 10, and 15 in decreasing magnitude:
 
 ```@repl howto_obc
+using AxisKeys
 shcks = zeros(1,15)
 shcks[5] =  3.0
 shcks[10] = 2.0

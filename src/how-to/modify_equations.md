@@ -6,6 +6,8 @@ equations) can be replaced, appended, or removed without re-declaring the
 model: the package re-runs the equation-processing pipeline, and recomputes the non-stochastic steady state. Each
 change is recorded in a chronological revision log.
 
+The page assumes that the reader knows the content of the tutorial [First model - simple RBC](@ref).
+
 This is useful for iterating on model variants in the REPL, programmatically
 generating model alternatives, swapping in observation equations for
 estimation, or testing the impact of a single equation change without
@@ -81,12 +83,12 @@ matcher is canonicalising, so the spacing of the input does not matter.
 ```julia
 update_equations!(RBC,
     :(q[0] = exp(z[0]) * k[-1]^α),
-    :(q[0] = exp(z[0]) * k[-1]^α * l[0]^(1 - α)))   # add labour to production
+    :(q[0] = exp(z[0]) * k[-1]^α - 0.1))   # add a fixed cost of production
 
 # Strings work too:
 update_equations!(RBC,
-    "q[0] = exp(z[0]) * k[-1]^α * l[0]^(1 - α)",
-    "q[0] = exp(z[0]) * k[-1]^α")                    # revert
+    "q[0] = exp(z[0]) * k[-1]^α - 0.1",
+    "q[0] = exp(z[0]) * k[-1]^α")          # revert
 ```
 
 ### Add and remove equations
@@ -108,7 +110,7 @@ vector to apply several changes in a single re-solve:
 update_equations!(RBC, [
     (4, :(z[0] = 0.95 * z[-1] + std_z * eps_z[x])),
     (:(c[0] + k[0] = (1 - δ) * k[-1] + q[0]),
-     :(c[0] + k[0] + g[0] = (1 - δ) * k[-1] + q[0])),
+     :(c[0] + k[0] + 0.1 = (1 - δ) * k[-1] + q[0])),   # add fixed spending
 ])
 ```
 
@@ -116,18 +118,19 @@ update_equations!(RBC, [
 
 Calibration equations use the `lhs = rhs | param` syntax and are edited via
 their own functions. The parameter on the right of `|` must already be
-declared in the model.
+part of the model.
 
 ```julia
-# Replace the calibration target for δ
-update_calibration_equations!(RBC, 1, :(k[ss] / q[ss] = 10.0 | δ))
+# Add a calibration equation: δ is now found such that the
+# capital to output ratio in the steady state is 10
+add_calibration_equation!(RBC, :(k[ss] / q[ss] = 10.0 | δ))
 
-# Add a new calibration equation
-add_calibration_equation!(RBC, :(c[ss] / q[ss] = 0.7 | β))
+# Replace the target (here by its index)
+update_calibration_equations!(RBC, 1, :(k[ss] / q[ss] = 9.0 | δ))
 
 # Remove it again, fixing the freed parameter to a chosen value
-remove_calibration_equation!(RBC, :(c[ss] / q[ss] = 0.7 | β),
-                             parameters = :β => 0.95)
+remove_calibration_equation!(RBC, :(k[ss] / q[ss] = 9.0 | δ),
+                             parameters = :δ => 0.02)
 ```
 
 ### Inspect the revision history

@@ -1,6 +1,6 @@
 # Model Estimates
 
-`plot_model_estimates` visualizes the variables used in an estimation problem: the filtered or smoothed estimates of endogenous variables and exogenous shocks, an unconditional forecast extending beyond the last data period, and optionally the contribution of each shock to the endogenous variables. Each subplot shows a variable or shock as a line and, when enabled, shock contributions as stacked bars measured against the non‑stochastic or stochastic steady state relevant for the selected solution algorithm. The unconditional forecast (shown as a dashed line by default for 12 periods) displays the model's expected path absent any exongeos shocks starting from the final filtered state. Occasionally binding constraints are not supported by this function. The function returns a `Vector{Plots.Plot}`, enabling the figures to be displayed, saved, or combined further.
+`plot_model_estimates` visualizes the variables used in an estimation problem: the filtered or smoothed estimates of endogenous variables and exogenous shocks, an unconditional forecast extending beyond the last data period, and optionally the contribution of each shock to the endogenous variables. Each subplot shows a variable or shock as a line and, when enabled, shock contributions as stacked bars measured against the non‑stochastic or stochastic steady state relevant for the selected solution algorithm. The unconditional forecast (shown as a dashed line by default for 12 periods) displays the model's expected path absent any exogenous shocks starting from the final filtered state. Occasionally binding constraints are not supported by this function. The function returns a `Vector{Plots.Plot}`, enabling the figures to be displayed, saved, or combined further.
 
 The figures are built with StatsPlots.jl/Plots.jl and expect a `KeyedArray` from the AxisKeys package as data input. Axis 1 must contain the observable names, axis 2 the period labels. Observables are automatically matched to model variables, renamed (if desired), and sorted alphabetically in the plot legends. Period labels can be of any format compatible with Plots.jl and are used to fill the x-axis of the plots.
 
@@ -10,7 +10,7 @@ In order to run the examples on this page, the following packages need to be ins
 using MacroModelling, StatsPlots, CSV, DataFrames, AxisKeys, Dates
 ```
 
-The latter four packages are only needed to load the data.
+The latter four packages are only needed to load the data and to label the periods. Install the packages once with `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "CSV", "DataFrames", "AxisKeys"])`.
 
 Next, define and load a model:
 
@@ -47,10 +47,13 @@ end
 end
 ```
 
-The second argument is always the data on which to base the model estimates. The following code loads data from a CSV file and converts it to a `KeyedArray`:
+The second argument is always the data on which to base the model estimates. The following code downloads the example data, loads it from the CSV file, and converts it to a `KeyedArray`:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+using Downloads
+
+file = Downloads.download("https://raw.githubusercontent.com/thorek1/MacroModellingDocs.jl/main/src/assets/FS2000_data.csv")
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)',Variable = Symbol.("log_".*names(dat)),Time = 1:size(dat)[1])
 data = log.(data)
 ```
@@ -61,7 +64,7 @@ Given the model and data the model estimates can be plotted as follows:
 plot_model_estimates(FS2000, data)
 ```
 
-![FS2000 model estimates](../assets/estimates__FS2000__3.png)
+![FS2000 model estimates](assets/estimates__FS2000__3.png)
 
 The function plots the filtered or smoothed estimates of the model variables that correspond to the observables in the data, along with the shock decomposition. Each subplot displays an observable or filtered variable (as a line plot) or the contribution of a shock (as stacked bars) measured against the relevant steady state for the chosen solution algorithm.
 
@@ -86,6 +89,55 @@ When using `plot_model_estimates!`, the new estimates are overlaid on the existi
 - Different data inputs are indexed with a running number in the legend for easy reference.
 - Additional tables below show the relevant steady state values for each scenario to help identify differences across solution methods or parameter values.
 
+The examples in the following sections use the model of Gali (2015), chapter 3. Define it first:
+
+```julia
+@model Gali_2015_chapter_3_nonlinear begin
+    W_real[0] = C[0] ^ σ * N[0] ^ φ
+    Q[0] = β * (C[1] / C[0]) ^ (-σ) * Z[1] / Z[0] / Pi[1]
+    R[0] = 1 / Q[0]
+    Y[0] = A[0] * (N[0] / S[0]) ^ (1 - α)
+    R[0] = Pi[1] * realinterest[0]
+    R[0] = 1 / β * Pi[0] ^ ϕᵖⁱ * (Y[0] / Y[ss]) ^ ϕʸ * exp(nu[0])
+    C[0] = Y[0]
+    log(A[0]) = ρ_a * log(A[-1]) + std_a * eps_a[x]
+    log(Z[0]) = ρ_z * log(Z[-1]) - std_z * eps_z[x]
+    nu[0] = ρ_ν * nu[-1] + std_nu * eps_nu[x]
+    MC[0] = W_real[0] / (S[0] * Y[0] * (1 - α) / N[0])
+    1 = θ * Pi[0] ^ (ϵ - 1) + (1 - θ) * Pi_star[0] ^ (1 - ϵ)
+    S[0] = (1 - θ) * Pi_star[0] ^ (( - ϵ) / (1 - α)) + θ * Pi[0] ^ (ϵ / (1 - α)) * S[-1]
+    Pi_star[0] ^ (1 + ϵ * α / (1 - α)) = ϵ * x_aux_1[0] / x_aux_2[0] * (1 - τ) / (ϵ - 1)
+    x_aux_1[0] = MC[0] * Y[0] * Z[0] * C[0] ^ (-σ) + β * θ * Pi[1] ^ (ϵ + α * ϵ / (1 - α)) * x_aux_1[1]
+    x_aux_2[0] = Y[0] * Z[0] * C[0] ^ (-σ) + β * θ * Pi[1] ^ (ϵ - 1) * x_aux_2[1]
+    log_y[0] = log(Y[0])
+    log_W_real[0] = log(W_real[0])
+    log_N[0] = log(N[0])
+    pi_ann[0] = 4 * log(Pi[0])
+    i_ann[0] = 4 * log(R[0])
+    r_real_ann[0] = 4 * log(realinterest[0])
+    M_real[0] = Y[0] / R[0] ^ η
+end
+
+@parameters Gali_2015_chapter_3_nonlinear begin
+    σ = 1
+    φ = 5
+    ϕᵖⁱ = 1.5
+    ϕʸ = 0.125
+    θ = 0.75
+    ρ_ν = 0.5
+    ρ_z = 0.5
+    ρ_a = 0.9
+    β = 0.99
+    η = 3.77
+    α = 0.25
+    ϵ = 9
+    τ = 0
+    std_a = .01
+    std_z = .05
+    std_nu = .0025
+end
+```
+
 **Example with single input difference:**
 
 When only one input differs (e.g., the solution algorithm), the legend shows the algorithm names directly:
@@ -102,7 +154,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      algorithm = :second_order)
 ```
 
-![Gali 2015 model estimates - first and second order](../assets/estimates_first_and_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - first and second order](assets/estimates_first_and_second_order__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend will display `:first_order` and `:second_order` to identify each estimate.
 
@@ -125,7 +177,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      algorithm = :second_order)
 ```
 
-![Gali 2015 model estimates - comparing β values across algorithms](../assets/estimates_compare_beta_and_orders__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - comparing β values across algorithms](assets/estimates_compare_beta_and_orders__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend will show `1` and `2`, with a table below the plot listing the parameter and algorithm values for each scenario.
 
@@ -136,9 +188,8 @@ The `data` argument [Type: `KeyedArray{Float64}`] contains the data used for fil
 Plotting model estimates with `Symbol`s as variable names can be done as follows, but here the way to load the data is shown again for completeness, and can be done in various ways:
 
 ```julia
+dat = CSV.read(file, DataFrame)
 variable_names = Symbol.("log_".*names(dat))
-
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
 data = KeyedArray(Array(dat)',Variable = variable_names, Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -148,9 +199,8 @@ plot_model_estimates(FS2000, data)
 The same can be done with `String`s as variable names:
 
 ```julia
+dat = CSV.read(file, DataFrame)
 variable_names = "log_".*names(dat)
-
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
 data = KeyedArray(Array(dat)',Variable = variable_names, Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -160,7 +210,7 @@ plot_model_estimates(FS2000, data)
 A useful feature is that the second dimension of the `KeyedArray` can be used to customize the x-axis labels of the plots. The following example shows how to create date labels for quarterly data starting from 1960-01-01:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)', Variable = Symbol.("log_".*names(dat)), Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -179,7 +229,7 @@ data_rekey = rekey(data, :Time => quarterly_dates(Date(1960, 1, 1), size(data,2)
 plot_model_estimates(FS2000, data_rekey)
 ```
 
-![FS2000 model estimates - custom x-axis](../assets/estimates_rekey__FS2000__3.png)
+![FS2000 model estimates - custom x-axis](assets/estimates_rekey__FS2000__3.png)
 
 The function generates the date labels by starting from a given date and adding three months for each subsequent period. The `rekey` function from AxisKeys is then used to replace the second axis of the `KeyedArray` with the generated date labels. The resulting plot now has dates on the x-axis. Note that any input type for the second axis that `Plots.jl` can handle is valid.
 
@@ -190,7 +240,7 @@ sim_data = simulate(FS2000)([:log_gy_obs,:log_gp_obs],:,:simulate)
 plot_model_estimates!(FS2000, sim_data)
 ```
 
-![FS2000 model estimates - different data](../assets/estimates_multiple_data__FS2000__3.png)
+![FS2000 model estimates - different data](assets/estimates_multiple_data__FS2000__3.png)
 
 Note that the different data inputs are indexed with a running number in the legend.
 
@@ -201,7 +251,7 @@ By default, the data is assumed to be in levels (`data_in_levels = true`). If th
 The previously shown example uses data in levels, so that it is compatible with the default setting:
 
 ```julia
-dat = CSV.read("test/data/FS2000_data.csv", DataFrame)
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)', Variable = "log_".*names(dat), Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -217,7 +267,7 @@ sim = simulate(FS2000, levels = false)
 plot_model_estimates(FS2000, sim([:y,:R],:,:simulate), data_in_levels = false)
 ```
 
-![FS2000 model estimates - data in deviations from non-stochastic steady state](../assets/estimates_levels_false__FS2000__3.png)
+![FS2000 model estimates - data in deviations from non-stochastic steady state](assets/estimates_levels_false__FS2000__3.png)
 
 ## Filter
 
@@ -285,7 +335,7 @@ and the inversion filter can be overlayed, in order to compare with the Kalman s
 plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, filter = :inversion)
 ```
 
-![Gali 2015 model estimates - inversion and Kalman filters](../assets/estimates_filters__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - inversion and Kalman filters](assets/estimates_filters__Gali_2015_chapter_3_nonlinear__2.png)
 
 Note that the two filtering methods yield different results when there are more shocks than observables, as is the case here. The Kalman smoother (due to the default setting `smooth = true`) produces smoother estimates by optimally combining information from all periods, while the inversion filter directly solves for shocks that match the observables in each period. Furthermore, when comparing two estimates only the estimates but not the shock decomposition are shown.
 
@@ -312,7 +362,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                     smooth = false)
 ```
 
-![Gali 2015 model estimates - smoothing options](../assets/estimates_smooth__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - smoothing options](assets/estimates_smooth__Gali_2015_chapter_3_nonlinear__2.png)
 
 additionally the filtered estimates can be compared using the inversion filter (with `smooth = false` being the default for the inversion filter which doesn't need to be specified explicitly):
 
@@ -323,7 +373,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                     smooth = false)
 ```
 
-![Gali 2015 model estimates - smoothing options and inversion filter](../assets/estimates_smooth_inversion__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - smoothing options and inversion filter](assets/estimates_smooth_inversion__Gali_2015_chapter_3_nonlinear__2.png)
 
 ## Filter-free shock paths
 
@@ -347,7 +397,7 @@ noisy_data = sim_data .+ 0.005 .* randn(size(sim_data))
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.005)
 ```
 
-![Gali 2015 model estimates - filter-free shock path](../assets/estimates_filter_free__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - filter-free shock path](assets/estimates_filter_free__Gali_2015_chapter_3_nonlinear__2.png)
 
 The `FF` in the title stands for filter-free. The shock decomposition is available for the same solution algorithms as with a filter. It starts from the relevant steady state, and the effects of `initial_state` and of the warmup shocks are part of the initial value.
 
@@ -422,7 +472,7 @@ sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, presample_periods = 20)
 ```
 
-![Gali 2015 model estimates - 20 presample periods](../assets/estimates_presample__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - 20 presample periods](assets/estimates_presample__Gali_2015_chapter_3_nonlinear__2.png)
 
 Note that now only 20 periods of the 40 periods in the data are shown in the plots, starting from period 21, while the first 20 periods were used in the filtering process.
 
@@ -437,7 +487,7 @@ sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
 ```
 
-![Gali 2015 model estimates - default forecast](../assets/estimates_forecast_default__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - default forecast](assets/estimates_forecast_default__Gali_2015_chapter_3_nonlinear__2.png)
 
 The dashed line shows the unconditional forecast extending 12 periods beyond the last data point.
 
@@ -448,7 +498,7 @@ sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, forecast_periods = 24)
 ```
 
-![Gali 2015 model estimates - 24 period forecast](../assets/estimates_forecast_24__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - 24 period forecast](assets/estimates_forecast_24__Gali_2015_chapter_3_nonlinear__2.png)
 
 To disable the forecast and show only model estimates, set `forecast_periods = 0`:
 
@@ -457,7 +507,7 @@ sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, forecast_periods = 0)
 ```
 
-![Gali 2015 model estimates - no forecast](../assets/estimates_forecast_0__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - no forecast](assets/estimates_forecast_0__Gali_2015_chapter_3_nonlinear__2.png)
 
 The forecast also works with `plot_model_estimates!` for comparing multiple scenarios. Each scenario can have its own forecast horizon:
 
@@ -467,7 +517,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, parameters = :β =
 plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, parameters = :β => 0.95, forecast_periods = 18)
 ```
 
-![Gali 2015 model estimates - forecast comparison](../assets/estimates_forecast_compare__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - forecast comparison](assets/estimates_forecast_compare__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend shows each scenario with its corresponding forecast as a dashed line in the same color.
 
@@ -482,7 +532,7 @@ sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, shock_decomposition = true)
 ```
 
-![Gali 2015 model estimates - shock decomposition true](../assets/estimates_shock_decomp_true__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - shock decomposition true](assets/estimates_shock_decomp_true__Gali_2015_chapter_3_nonlinear__2.png)
 
 This will generate plots with stacked bar charts below the line plots, illustrating how each shock contributes to the variable's deviation from its steady state over time.
 
@@ -492,7 +542,7 @@ To exclude shock decomposition from the plots, set the argument to `false`:
 plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, shock_decomposition = false)
 ```
 
-![Gali 2015 model estimates - shock decomposition](../assets/estimates_shock_decomp__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - shock decomposition](assets/estimates_shock_decomp__Gali_2015_chapter_3_nonlinear__1.png)
 
 This shows only the line plots without the stacked bar charts for shock contributions. When combining multiple plots, the setting for `shock_decomposition` is ignored and `false`.
 
@@ -519,7 +569,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      shocks = [:eps_a, :eps_nu])
 ```
 
-![Gali 2015 model estimates - selected shocks](../assets/estimates_selected_shocks__Gali_2015_chapter_3_nonlinear__4.png)
+![Gali 2015 model estimates - selected shocks](assets/estimates_selected_shocks__Gali_2015_chapter_3_nonlinear__4.png)
 
 Note, how the ommitted shock: `:eps_z` is not shown but (the only) part of `Other shocks (net)`.
 
@@ -587,7 +637,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      shocks = :none)
 ```
 
-![Gali 2015 model estimates - no shocks](../assets/estimates_no_shocks__Gali_2015_chapter_3_nonlinear__4.png)
+![Gali 2015 model estimates - no shocks](assets/estimates_no_shocks__Gali_2015_chapter_3_nonlinear__4.png)
 
 means that no subplots with the estimated shocks are shown and the shock decompositions only distinguish between the initial state and `Other shocks (net)`.
 
@@ -604,11 +654,13 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      algorithm = :second_order)
 ```
 
-![Gali 2015 model estimates - second order](../assets/estimates_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - second order](assets/estimates_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+
+`simulate` draws new random data each time. With some draws the higher order inversion filter cannot find shocks which reproduce the data. It then reports `Inversion filter failed at step ...` and the estimates after that step are not valid. In that case, simulate the data again. Call `import Random; Random.seed!(10)` before `simulate` to get the same data in each run.
 
 The most notable difference is that at second order, dynamics are observed for `S`, which remains constant at first order (under certainty equivalence). Additionally, the steady state levels change because the stochastic steady state incorporates risk effects (see horizontal lines). This has consequences for the conditions as they are in levels.
 
-To compare the two solution methods side by side, use `plot_conditional_forecast!` to add to an existing plot:
+To compare the two solution methods side by side, use `plot_model_estimates!` to add to an existing plot:
 
 ```julia
 plot_model_estimates(Gali_2015_chapter_3_nonlinear,
@@ -619,7 +671,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      algorithm = :second_order)
 ```
 
-![Gali 2015 model estimates - first and second order](../assets/estimates_first_and_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - first and second order](assets/estimates_first_and_second_order__Gali_2015_chapter_3_nonlinear__2.png)
 
 The plots now show both solution methods overlaid. The first-order solution is shown in blue, the second-order solution in orange, as indicated in the legend below the plot. Note that the steady state levels can be different for the two solution methods. For variables where the relevant steady state is the same for both methods (e.g., `S`), the level appears on the left axis and percentage deviations on the right axis. For variables where the steady state differs between methods (e.g., `R`), only absolute level deviations (`abs. Δ`) appear on the left axis. The relevant steady state levels are shown in a table below the plot for reference (rounded to help identify differences). The relevant steady state also implies that the conditions vary in terms of distance to steady state and thereby in the shocks they require for them to be fulfilled. For the variable `Y` the conditions given a first order solution imply a lower absolute deviation from the relevant steady state than for the second order solution.
 
@@ -631,7 +683,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 model estimates - multiple orders](../assets/estimates_multiple_orders__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - multiple orders](assets/estimates_multiple_orders__Gali_2015_chapter_3_nonlinear__2.png)
 
 Note that the pruned third-order solution incorporates time-varying risk and the dynamics differ relative to lower order solutions. The additional solution appears as another colored line with corresponding entries in both the legend and the steady state table below.
 
@@ -648,7 +700,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      variables = [:Y, :Pi])
 ```
 
-![Gali 2015 model estimates - selected variables (Y, Pi)](../assets/estimates_vars__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - selected variables (Y, Pi)](assets/estimates_vars__Gali_2015_chapter_3_nonlinear__1.png)
 
 The plot now displays the two selected variables (sorted alphabetically) as well as the corresponding shocks.
 
@@ -746,7 +798,7 @@ plot_model_estimates(FS2000,
                      variables = :all)
 ```
 
-![FS2000 model estimates - e_a shock with auxiliary variables](../assets/estimates_aux__FS2000__1.png)
+![FS2000 model estimates - e_a shock with auxiliary variables](assets/estimates_aux__FS2000__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in t+1 as expected in t.
 
@@ -812,7 +864,7 @@ plot_model_estimates(Gali_2015_chapter_3_obc,
                      variables = :all)
 ```
 
-![Gali 2015 OBC model estimates - with OBC variables](../assets/estimates_all__Gali_2015_chapter_3_obc__4.png)
+![Gali 2015 OBC model estimates - with OBC variables](assets/estimates_all__Gali_2015_chapter_3_obc__4.png)
 
 The OBC-related variables appear in the last subplot, but note that simulated data respected the OBCs but the model estimates do not and explain the data using the standard model equations.
 
@@ -829,7 +881,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      parameters = :β => 0.95)
 ```
 
-![Gali 2015 model estimates - `β = 0.95`](../assets/estimates_beta_95__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - `β = 0.95`](assets/estimates_beta_95__Gali_2015_chapter_3_nonlinear__2.png)
 
 The steady states and dynamics changed as a result of changing the discount factor, also because the absolute deviation of the conditons on the endogenous variables from the relevant steady state changed. To better visualize the differences between `β = 0.99` and `β = 0.95`, the two conditional forecasts can be overlaid (compared). Since parameter changes are permanent, first reset `β = 0.99` before overlaying the model estimates with `β = 0.95` on top of it:
 
@@ -843,7 +895,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      parameters = :β => 0.95)
 ```
 
-![Gali 2015 model estimates - comparing β values](../assets/estimates_beta_95_vs_99__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - comparing β values](assets/estimates_beta_95_vs_99__Gali_2015_chapter_3_nonlinear__1.png)
 
 The legend below the plot indicates which color corresponds to which `β` value, with the table underneath showing the relevant steady states. Note that both the steady states and dynamics differ across the two `β` values, even when the steady state remains the same (e.g., for `Y`).
 
@@ -855,7 +907,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      parameters = (:β => 0.97, :τ => 0.5))
 ```
 
-![Gali 2015 model estimates - multiple parameter changes](../assets/estimates_multi_params__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - multiple parameter changes](assets/estimates_multi_params__Gali_2015_chapter_3_nonlinear__1.png)
 
 Since the plot function calls now differ in multiple input arguments, the legend indicates which color corresponds to which input combination, with the table showing steady states for all three combinations. The change in steady state for the latest change means substantially different absolute differences relevant for the conditions and therefore also different size of shocks to enforce the conditions.
 
@@ -867,7 +919,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      parameters = [:β => 0.98, :τ => 0.25])
 ```
 
-![Gali 2015 model estimates - multiple parameter changes (2)](../assets/estimates_multi_params_2__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - multiple parameter changes (2)](assets/estimates_multi_params_2__Gali_2015_chapter_3_nonlinear__2.png)
 
 Note that the parameter change led to a different relevant steady state for variable `Y`. Since `Y` is also an observable, the subplot is shown in levels with the relevant steady states being indicated by black lines and their respective values mentioned in the table below the plot. This behaviour is in contrast to cases where the variables is not an observable, in which case absolute deviations from steady state are shown.
 
@@ -973,7 +1025,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                       label = "Alt. params")
 ```
 
-![Gali 2015 model estimates - custom labels](../assets/estimates_labels__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 model estimates - custom labels](assets/estimates_labels__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend now displays the custom label names instead of sequential numbers (1 and 2). Additionally, the tables showing input differences and steady states use the custom labels in the first column instead of sequential numbers.
 
@@ -1036,7 +1088,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      plot_attributes = Dict(:palette => ec_color_palette))
 ```
 
-![Gali 2015 model estimates - custom color palette](../assets/estimates_color__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - custom color palette](assets/estimates_color__Gali_2015_chapter_3_nonlinear__1.png)
 
 The colors of the bars now follow the custom color palette.
 
@@ -1048,7 +1100,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      plot_attributes = Dict(:fontfamily => "computer modern"))
 ```
 
-![Gali 2015 model estimates - custom font](../assets/estimates_font__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - custom font](assets/estimates_font__Gali_2015_chapter_3_nonlinear__1.png)
 
 All text in the plot now uses the Computer Modern font. Note that font rendering inherits the constraints of the plotting backend (GR in this case).
 
@@ -1065,7 +1117,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      plots_per_page = 2)
 ```
 
-![Gali 2015 model estimates - 2 plots per page](../assets/estimates_2_per_page__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - 2 plots per page](assets/estimates_2_per_page__Gali_2015_chapter_3_nonlinear__1.png)
 
 The first four pages display two variables (sorted alphabetically). The title indicates the current page and the total number of pages.
 
@@ -1119,7 +1171,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
     rename_dictionary = Dict(:Y => "Output", :Pi => "Inflation", :R => "Interest Rate"))
 ```
 
-![Gali 2015 model estimates - rename dictionary](../assets/estimates_rename_dict__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 model estimates - rename dictionary](assets/estimates_rename_dict__Gali_2015_chapter_3_nonlinear__1.png)
 
 This feature is especially valuable when overlaying conditional forecasts from different models. Consider comparing FS2000 (which uses lowercase variable names like `c`) with `Gali_2015_chapter_3_nonlinear` (which uses uppercase variable names like `C`). The `rename_dictionary` allows harmonizing these names when plotting them together:
 
@@ -1143,7 +1195,7 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
         ))
 ```
 
-![FS2000 and Gali 2015 model estimates - multiple models with rename dictionary](../assets/estimates_rename_dict_multiple_models__multiple_models__1.png)
+![FS2000 and Gali 2015 model estimates - multiple models with rename dictionary](assets/estimates_rename_dict_multiple_models__multiple_models__1.png)
 
 Both models now appear in the plot with consistent labels, facilitating comparison.
 
@@ -1165,7 +1217,7 @@ plot_model_estimates!(FS2000,
                             ))
 ```
 
-![FS2000 and Gali 2015 model estimates - multiple models with shock rename dictionary](../assets/estimates_rename_dict_multiple_models_shocks__multiple_models__7.png)
+![FS2000 and Gali 2015 model estimates - multiple models with shock rename dictionary](assets/estimates_rename_dict_multiple_models_shocks__multiple_models__7.png)
 
 The `rename_dictionary` accepts flexible type combinations for keys and values, both `Symbol` and `String` types work interchangeably:
 
@@ -1241,7 +1293,7 @@ plot_model_estimates(Backus_Kehoe_Kydland_1992,
                              "Y{F}" => "Foreign Output"))
 ```
 
-![Backus, Kehoe, Kydland 1992 model estimates - E{H} shock with rename dictionary](../assets/estimates_rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
+![Backus, Kehoe, Kydland 1992 model estimates - E{H} shock with rename dictionary](assets/estimates_rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
 
 Variables or shocks not included in the dictionary retain their default names. The renaming applies to all plot elements including legends, axis labels, and tables.
 

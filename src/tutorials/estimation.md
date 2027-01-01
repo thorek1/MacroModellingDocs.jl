@@ -1,6 +1,13 @@
 # Estimate a simple model - Schorfheide (2000)
 
-This tutorial is intended to show the workflow to estimate a model using the No-U-Turn sampler (NUTS). The tutorial works with a benchmark model for estimation and can therefore be compared to results from other software packages (e.g. [dynare](https://archives.dynare.org/documentation/examples.html)).
+This tutorial is intended to show the workflow to estimate a model using the No-U-Turn sampler (NUTS). Estimation means to find the parameter values which fit the data best. Bayesian estimation combines the data with prior assumptions about the parameters, and the result is a distribution of plausible values for each parameter (the posterior distribution). The [Glossary](@ref) explains the technical terms. The tutorial works with a benchmark model for estimation and can therefore be compared to results from other software packages (e.g. [dynare](https://archives.dynare.org/documentation/examples.html)).
+
+The tutorial assumes that the reader knows the content of the tutorial [First model - simple RBC](@ref). Install the packages once with:
+
+```julia
+using Pkg
+Pkg.add(["MacroModelling", "StatsPlots", "CSV", "DataFrames", "AxisKeys", "Turing", "DynamicPPL", "ADTypes", "Mooncake"])
+```
 
 ## Define the model
 
@@ -77,13 +84,15 @@ Note that one parameter definition per line is required.
 ## Load data
 
 Given the equations and parameters, only the entries in the data which correspond to the observables in the model (need to have the exact same name) are needed to estimate the model.
-First, the data is loaded from a CSV file (using the CSV and DataFrames packages) and converted to a `KeyedArray` (provided by the `AxisKeys` package). Furthermore, the data provided in levels is log transformed, and last but not least only those variables in the data which are observables in the model are selected.
+The data for this tutorial contains gross growth rates of output (`gy_obs`) and prices (`gp_obs`) for the US, i.e. a value of 1.01 means that output increased by 1 %.
+First, the data is downloaded and loaded from a CSV file (using the CSV and DataFrames packages) and converted to a `KeyedArray` (provided by the `AxisKeys` package). Furthermore, the data provided in levels is log transformed, and last but not least only those variables in the data which are observables in the model are selected.
 
 ```@repl tutorial_2
-using CSV, DataFrames, AxisKeys
+using CSV, DataFrames, AxisKeys, Downloads
 
-# load data
-dat = CSV.read("../assets/FS2000_data.csv", DataFrame)
+# download and load data
+file = Downloads.download("https://raw.githubusercontent.com/thorek1/MacroModellingDocs.jl/main/src/assets/FS2000_data.csv")
+dat = CSV.read(file, DataFrame)
 data = KeyedArray(Array(dat)',Variable = Symbol.("log_".*names(dat)),Time = 1:size(dat)[1])
 data = log.(data)
 
@@ -93,6 +102,8 @@ observables = sort(Symbol.("log_".*names(dat)))
 # subset observables in data
 data = data(observables,:)
 ```
+
+To use other data, replace `file` with the path to a CSV file which has one column per observable and one row per period.
 
 ## Define bayesian model
 
@@ -129,7 +140,7 @@ The No-U-Turn Sampler (NUTS) is used to obtain the posterior distribution of the
 
 [Mooncake.jl](https://github.com/compintell/Mooncake.jl) is the recommended reverse-mode automatic differentiation backend for gradient-based sampling. The package provides custom `rrule` definitions (via ChainRulesCore) for all solvers and filters, so other ChainRules-compatible backends (e.g. Zygote.jl) also work. [Enzyme.jl](https://github.com/EnzymeAD/Enzyme.jl) is supported through a package extension that wraps these rules for [`get_loglikelihood`](@ref), [`get_solution`](@ref), [`get_irf`](@ref), and [`get_statistics`](@ref) (`Float64` parameters only). For forward-mode AD (e.g. computing Jacobians of solutions or moments), [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl) is supported via a package extension.
 
-First the loglikelihood model is defined with the specific data, and model. Next, 1000 samples are drawn from the model:
+First the loglikelihood model is defined with the specific data, and model. Next, 1000 samples are drawn from the model. This takes a few minutes:
 
 ```@repl tutorial_2
 FS2000_loglikelihood = FS2000_loglikelihood_function(prior_distributions, data, FS2000)
@@ -221,7 +232,7 @@ modeFS2000 = Turing.maximum_a_posteriori(FS2000_loglikelihood,
 
 ## Model estimates given the data and the model solution
 
-Having found the parameters at the posterior mode model estimates of the shocks which explain the data used to estimate it can be retrieved. This can be done with the `get_estimated_shocks` function:
+Having found the parameters at the posterior mode, model estimates of the shocks which explain the data used to estimate it can be retrieved. This can be done with the `get_estimated_shocks` function:
 
 ```@repl tutorial_2
 get_estimated_shocks(FS2000, data, parameters = NamedTuple(modeFS2000.params).parameters)
@@ -317,6 +328,8 @@ For genuinely nonlinear models the structural shocks can be integrated out by Mo
 The particle-filter likelihood is a stochastic estimator and is **not** differentiable (resampling is discontinuous), so it must be used with gradient-free samplers such as the slice sampler in `Pigeons.jl` or nested sampling. Pass a seeded `particle_rng` for reproducibility.
 
 See the [Filters](../filters.md) page for the full comparison, the maths behind each filter, and guidance on choosing between them.
+
+This example additionally requires the package `Pigeons` (`using Pkg; Pkg.add("Pigeons")`). It continues the code above and uses `FS2000`, `data`, and `prior_distributions`. It takes considerably longer than the NUTS example.
 
 ```julia
 using MacroModelling
