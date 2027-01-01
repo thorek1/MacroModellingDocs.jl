@@ -6,9 +6,25 @@ A perturbation solution is exact only close to the non-stochastic steady state. 
 
 ## What the error is
 
-For each value of the chosen state the present variables follow from the solution, with all other states in the relevant steady state and no shocks in the present period. The variables of the next period follow from the solution as well, for each of the possible shocks of the next period. The error of an equation is the expectation of what is left of it (written as an expression that is equal to 0), computed by numerical integration over these shocks.
+For each value of the chosen state the present variables follow from the solution, with all other states in the relevant steady state and no shocks in the present period. The variables of the next period follow from the solution as well, for each of the possible shocks of the next period. The residual of an equation is the expectation of what is left of it (written as an expression that is equal to 0), computed by numerical integration over these shocks.
 
-The error is divided by the largest change of the equation when one of its variables changes by 100 % of its non-stochastic steady state (by one unit if all variables of the equation are 0 in the steady state). An error of 0.01 therefore says that the most important variable of the equation is off by about 1 %. The plots show the logarithm to base 10 of the absolute error: -2 is an error of 1 %, -4 one of 0.01 %. A sharp dip marks a state where the error changes its sign. A marker shows the error at the relevant steady state.
+A residual is in the units of its equation, so residuals of different equations cannot be compared. By default (`dimensionless = true`) the plots therefore show the dimensionless error of Judd (1992): the relative change of one variable of the present period with which the equation holds, with the variables of the next period unchanged. For the Euler equation
+
+```math
+\frac{1}{c_t} = E_t\left[\frac{\beta}{c_{t+1}} R_{t+1}\right]
+```
+
+and consumption this is ``|c^{*}_t / c_t - 1|``, where ``c^{*}_t = 1 / E_t[\beta R_{t+1} / c_{t+1}]`` is the consumption with which the equation holds. An error of 0.01 says that consumption is off by 1 %.
+
+Each equation uses the variable of the present period with the largest effect on it at the steady state. The y-axis names the variable. For variables that are 0 in the steady state (and for the auxiliary variables of occasionally binding constraints) the change is in levels, e.g. ``|\Delta x|``.
+
+The plots show the logarithm to base 10 of the absolute error: -2 is an error of 1 %, -4 one of 0.01 %. A sharp dip marks a state where the error changes its sign. A marker shows the error at the relevant steady state.
+
+To see the residuals in the units of the equations use `dimensionless = false`:
+
+```julia
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, dimensionless = false)
+```
 
 ## Basic Usage
 
