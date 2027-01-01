@@ -34,7 +34,7 @@ The examples use the model defined in [Policy Functions](@ref):
 plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
 ```
 
-![Gali 2015 solution error](../assets/solution_error__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution error](assets/solution_error__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 The first subplot shows the largest error of all equations. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown.
 
@@ -52,7 +52,7 @@ plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
     algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 solution error - compare orders](../assets/solution_error_orders__Gali_2015_chapter_3_nonlinear__A__1.png)
+![Gali 2015 solution error - compare orders](assets/solution_error_orders__Gali_2015_chapter_3_nonlinear__A__1.png)
 
 ## Arguments
 
