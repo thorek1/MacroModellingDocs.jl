@@ -54,6 +54,22 @@ plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
 
 ![Gali 2015 solution error - compare orders](assets/solution_error_orders__Gali_2015_chapter_3_nonlinear__A__1.png)
 
+## Approximation error and risk
+
+The error of a solution has two parts. The approximation error is the error without risk: there are no shocks in the next period and the solution is used without its risk terms. The error due to risk is the rest. `decomposition = true` shows both parts and their sum:
+
+```julia
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, decomposition = true)
+```
+
+![Gali 2015 solution error - approximation and risk](assets/solution_error_decomposition__Gali_2015_chapter_3_nonlinear__A__1.png)
+
+The parts have a sign and add up to the total, so the plot shows the errors themselves and not their logarithm. A positive error says that the variable on the y-axis is too high. There is no plot of the largest error.
+
+At first order the approximation error is zero at the steady state and grows with the distance from it. The error due to risk is present also at the steady state, in equations with expectations. The two can partly cancel, which is why the smallest error is not always at the steady state. At second and third order the error due to risk also includes the errors of the risk terms of the solution, which occur in equations without expectations as well.
+
+With several solutions in one plot (`plot_solution_error!` with `decomposition = true` in each call) the total is a solid, the approximation error a dashed, and the error due to risk a dotted line. For second and third order solutions the split is not available with occasionally binding constraints enforced.
+
 ## Arguments
 
 `equations` selects the equations. Numbers are the positions in the output of [`get_dynamic_equations`](@ref). A variable or shock selects the equations that contain it, with a time index only those with this timing:
