@@ -1,5 +1,39 @@
 # Filters
 
+!!! note "In short"
+    To estimate a model, the package needs to know how well a set of parameter values explains the data. This number is the loglikelihood, and the method which calculates it is called a filter. For most applications the default is the right choice: the Kalman filter (`:kalman`) for linear (first order) solutions and the inversion filter (`:inversion`) for higher order solutions. The rest of this page is a technical reference for users who need other filters. It assumes knowledge of state space models. The [Glossary](@ref) explains the basic terms.
+
+## Example
+
+The code examples on this page use the following model and data. The data is simulated from the model itself.
+
+```julia
+using MacroModelling, Random
+
+@model model begin
+    1 / c[0] = (β / c[1]) * (α * exp(z[1]) * k[0]^(α - 1) + (1 - δ))
+    c[0] + k[0] = (1 - δ) * k[-1] + q[0]
+    q[0] = exp(z[0]) * k[-1]^α
+    z[0] = ρ * z[-1] + σ * ϵ[x]
+end
+
+@parameters model begin
+    σ = 0.01
+    ρ = 0.2
+    δ = 0.02
+    α = 0.5
+    β = 0.95
+end
+
+Random.seed!(1)
+data = simulate(model)([:k], :, :simulate)       # observed series: capital, 40 periods
+parameters = copy(model.parameter_values)
+
+get_loglikelihood(model, data, parameters)       # higher is better
+```
+
+## Overview
+
 Every likelihood in `MacroModelling.jl` answers the same question: given the model, the parameters, and the data, how plausible is what we observed? They differ in *how they deal with the states we cannot see*.
 
 The model is a state-space system. The solution gives a transition,
@@ -1146,6 +1180,9 @@ Forward mode remains available and is a useful independent check.
 There is a fourth option that is not a `filter` value at all, because it does not filter: instead of integrating the shocks out, it treats them as **parameters** and asks you to supply them.
 
 ```julia
+shocks = zeros(1, size(data, 2))   # one row per shock, one column per period
+measurement_error_std = 0.01
+
 get_loglikelihood(model, data, parameters, shocks, measurement_error_std;
                   algorithm = :pruned_second_order)
 ```
@@ -1158,5 +1195,7 @@ Two things to note, both of which follow from there being no filtering distribut
 
 - **There is no initial covariance.** `initial_state` is a fixed input, not a distribution; the sampler explores the shocks, not a state posterior.
 - **Measurement error carries all the noise, and is mandatory.** Given the shocks, the model path is deterministic, so without measurement error the density is degenerate. This is the opposite extreme from the inversion filter, where measurement error must be *zero*.
+
+The estimated shock path can be plotted with [`plot_model_estimates`](plot_model_estimates.md#Filter-free-shock-paths), which simulates the model along this path and shows the result next to the data. [`get_estimated_variables`](@ref) and [`get_shock_decomposition`](@ref) return the numbers for the same shock path. Set `algorithm` to the one used in the estimation: this `get_loglikelihood` method uses `:second_order` by default, while the plot and the `get_` functions use `:first_order`. The [estimation tutorial](tutorials/estimation.md#Filter-free-estimation) contains an example from the sampler to the plot.
 
 One naming wrinkle worth flagging: on this signature the argument is `measurement_error_std` and is a **standard deviation** (a matrix means per-period standard deviations, ``n_{obs} \times T``), whereas the filter-based `measurement_error` is a variance/covariance (a matrix means a full covariance, ``n_{obs} \times n_{obs}``). The names differ deliberately, because a matrix means different things in the two.
