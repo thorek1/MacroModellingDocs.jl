@@ -16,11 +16,23 @@ julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 julia --project=docs docs/make.jl
 ```
 
-`generate_plots.jl` creates the plots in `src/assets`. Run it from the MacroModelling.jl folder:
+## Plots
+
+`generate_plots.jl` creates the plots in `src/assets`. `make.jl` runs it before each build of the documentation (also in CI and for the publication), so that the pictures on the website correspond to the current version of the package. The build fails if the script fails, or if a picture which a page references does not exist. Pictures which the script does not regenerate are listed in a warning.
+
+To skip this step and use the committed pictures, which makes a local build quicker:
+
+```bash
+DOCS_SKIP_PLOTS=true julia --project=docs docs/make.jl
+```
+
+To only create the plots, run the script from the MacroModelling.jl folder:
 
 ```bash
 julia --project=docs docs/generate_plots.jl
 ```
+
+The script also deletes files in `src/assets` which no page references.
 
 ## Publication
 

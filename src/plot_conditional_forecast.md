@@ -2,7 +2,14 @@
 
 Conditional forecasting allows generating model projections conditional on future paths for endogenous variables or exogenous shocks. The conditions are fulfilled by contemporaneous shocks only and there is no effect today from conditions in the future. The `plot_conditional_forecast` function visualizes these conditional forecasts, showing how the model variables evolve.
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "AxisKeys"])`) and loaded:
+
+```julia
+using MacroModelling, AxisKeys, SparseArrays
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Gali_2015_chapter_3_nonlinear begin
@@ -67,7 +74,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                             conditions)
 ```
 
-![Gali 2015 conditional forecast](../assets/conditional_forecast__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast](assets/conditional_forecast__Gali_2015_chapter_3_nonlinear__2.png)
 
 The function plots the paths of each endogenous variable conditional on fulfilling the specified conditions. If there was a condition provided for a variable it is represented by a marker (also indicated in the legend below the subplots). The title of the overall plot indicates the model name, and page number (if multiple pages are needed) and the title of each subplot indicates the variable name.
 
@@ -105,7 +112,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                           parameters = :β => 0.95)
 ```
 
-![Gali 2015 conditional forecast - comparing β values](../assets/cnd_fcst_one_diff__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - comparing β values](assets/cnd_fcst_one_diff__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend will display the `β` values (0.99 and 0.95) to identify each forecast.
 
@@ -128,7 +135,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                           algorithm = :second_order)
 ```
 
-![Gali 2015 conditional forecast - comparing β values across algorithms](../assets/cnd_fcst_two_diff__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - comparing β values across algorithms](assets/cnd_fcst_two_diff__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend will show `1` and `2`, with a table below the plot listing the parameter and algorithm values for each scenario.
 
@@ -183,11 +190,11 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                             conditions)
 ```
 
-![Gali 2015 conditional forecast 10 periods](../assets/cnd_fcst_10_periods__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast 10 periods](assets/cnd_fcst_10_periods__Gali_2015_chapter_3_nonlinear__2.png)
 
 The plot shows the conditional paths and the specified conditions. The last page displays the shocks used to enforce these paths. Because there is a single condition per period and three available shocks, the combination of the three shocks with the smallest magnitudes is selected.
 
-![Gali 2015 conditional forecast 10 periods](../assets/cnd_fcst_10_periods__Gali_2015_chapter_3_nonlinear__3.png)
+![Gali 2015 conditional forecast 10 periods](assets/cnd_fcst_10_periods__Gali_2015_chapter_3_nonlinear__3.png)
 
 A `SparseMatrixCSC{Float64}` can also be used as input. In this case only non-zero elements are taken as conditions. Note that conditioning variables to be zero using a `SparseMatrixCSC{Float64}` as input is not possible (use other input formats to do so). The conditions in this example also include restrictions for the variable `R = 1.0` (second element) in period 9:
 
@@ -208,7 +215,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                             conditions_sp)
 ```
 
-![Gali 2015 conditional forecast sparse matrix input](../assets/cnd_fcst_2_vars__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast sparse matrix input](assets/cnd_fcst_2_vars__Gali_2015_chapter_3_nonlinear__1.png)
 
 The paths on both variables are enforced and in the 8th period the paths of the endogenous variables and shocks differ to the previous example.
 
@@ -222,7 +229,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                             conditions_sp)
 ```
 
-![Gali 2015 conditional forecast overlay](../assets/cnd_fcst_plot_overlay__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast overlay](assets/cnd_fcst_plot_overlay__Gali_2015_chapter_3_nonlinear__2.png)
 
 The differences between the two become now clearly visible. Note that there are only 6 subplots per plot and at the bottom the legend now features the two set of conditions using a running ID to reference them, and the marker for the conditions also takes on the color of the line.
 
@@ -244,7 +251,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          conditions_ka)
 ```
 
-![Gali 2015 conditional forecast KeyedArray input](../assets/cnd_fcst_plot_ka__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast KeyedArray input](assets/cnd_fcst_plot_ka__Gali_2015_chapter_3_nonlinear__1.png)
 
 ## Shocks
 
@@ -288,9 +295,9 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          shocks = shocks)
 ```
 
-![Gali 2015 conditional forecast - shocks](../assets/cnd_fcst_shocks__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - shocks](assets/cnd_fcst_shocks__Gali_2015_chapter_3_nonlinear__2.png)
 
-![Gali 2015 conditional forecast - shocks](../assets/cnd_fcst_shocks__Gali_2015_chapter_3_nonlinear__3.png)
+![Gali 2015 conditional forecast - shocks](assets/cnd_fcst_shocks__Gali_2015_chapter_3_nonlinear__3.png)
 
 Note the very large shock magnitudes of the first shock and the condition markers on the shocks indicating that the other two shocks were conditioned to be zero. Contrasting this with the version without the conditions of the shocks also highlights the difference in outcomes depending on which shocks can be used to enforce the conditions on the endogenous variables.
 
@@ -303,7 +310,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          conditions)
 ```
 
-![Gali 2015 conditional forecast - with and without shocks](../assets/cnd_fcst_shocks_compare__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - with and without shocks](assets/cnd_fcst_shocks_compare__Gali_2015_chapter_3_nonlinear__2.png)
 
 The paths clearly differ and are even directionally different due to the restriction on only the first shocks being able to fulfill the conditions on the endogenous variables.
 
@@ -333,7 +340,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          shocks = shocks_sp)
 ```
 
-![Gali 2015 conditional forecast - shocks sparse input](../assets/cnd_fcst_shocks_sp__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - shocks sparse input](assets/cnd_fcst_shocks_sp__Gali_2015_chapter_3_nonlinear__1.png)
 
 This mixture of known and unknown shocks, and known conditions on endogenous variables allows for substantial flexibility.
 
@@ -363,7 +370,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          shocks = shocks_ka)
 ```
 
-![Gali 2015 conditional forecast - shocks KeyedArray input](../assets/cnd_fcst_shocks_ka__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - shocks KeyedArray input](assets/cnd_fcst_shocks_ka__Gali_2015_chapter_3_nonlinear__1.png)
 
 To see the influence of the shocks (which is similar to conditional forecasts) compare the last two examples. One scenario has non zero shocks and the other zero shocks they condition on:
 
@@ -377,7 +384,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          shocks = shocks_sp)
 ```
 
-![Gali 2015 conditional forecast - shocks KeyedArray input](../assets/cnd_fcst_shocks_compare_sp_ka__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - shocks KeyedArray input](assets/cnd_fcst_shocks_compare_sp_ka__Gali_2015_chapter_3_nonlinear__1.png)
 
 ## Solution Algorithm
 
@@ -396,7 +403,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          algorithm = :second_order)
 ```
 
-![Gali 2015 conditional forecast - second order](../assets/cnd_fcst_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - second order](assets/cnd_fcst_second_order__Gali_2015_chapter_3_nonlinear__2.png)
 
 The most notable difference is that at second order, dynamics are observed for `S`, which remains constant at first order (under certainty equivalence). Additionally, the steady state levels change because the stochastic steady state incorporates precautionary behavior (see horizontal lines). This has consequences for the conditions as they are in levels.
 
@@ -411,7 +418,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          algorithm = :second_order)
 ```
 
-![Gali 2015 conditional forecast - first and second order](../assets/cnd_fcst_second_order_combine__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - first and second order](assets/cnd_fcst_second_order_combine__Gali_2015_chapter_3_nonlinear__2.png)
 
 The plots now show both solution methods overlaid. The first-order solution is shown in blue, the second-order solution in orange, as indicated in the legend below the plot. Note that the steady state levels can be different for the two solution methods. For variables where the relevant steady state is the same for both methods (e.g., `S`), the level appears on the left axis and percentage deviations on the right axis. For variables where the steady state differs between methods (e.g., `R`), only absolute level deviations (`abs. Δ`) appear on the left axis. The relevant steady state levels are shown in a table below the plot for reference (rounded to help identify differences). The relevant steady state also implies that the conditions vary in terms of distance to steady state and thereby in the shocks they require for them to be fulfilled. For the variable `Y` the conditions given a first order solution imply a lower absolute deviation from the relevant steady state than for the second order solution.
 
@@ -423,7 +430,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 conditional forecast - multiple orders](../assets/cnd_fcst_higher_order_combine__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - multiple orders](assets/cnd_fcst_higher_order_combine__Gali_2015_chapter_3_nonlinear__1.png)
 
 Note that the pruned third-order solution incorporates time-varying risk and the dynamics differ relative to lower order solutions. The additional solution appears as another colored line with corresponding entries in both the legend and the steady state table below.
 
@@ -471,7 +478,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          initial_state = vec(init_state))
 ```
 
-![Gali 2015 conditional forecast - custom initial state](../assets/cnd_fcst_init_state__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - custom initial state](assets/cnd_fcst_init_state__Gali_2015_chapter_3_nonlinear__1.png)
 
 Note how the initial state drives the dynamics until the conditions come in after period 10.
 
@@ -541,7 +548,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 conditional forecast - pruned 3rd order initial state vector](../assets/cnd_fcst_init_state_3rd_order__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - pruned 3rd order initial state vector](assets/cnd_fcst_init_state_3rd_order__Gali_2015_chapter_3_nonlinear__1.png)
 
 Alternatively, a simple vector can be used for the initial state. In this case the values must be in levels and the impact of the initial state is assumed to have the full nonlinear effect in the first period:
 
@@ -569,7 +576,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          initial_state = vec(init_state))
 ```
 
-![Gali 2015 conditional forecast - initial state (first and pruned third order)](../assets/cnd_fcst_init_state_compare_orders__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - initial state (first and pruned third order)](assets/cnd_fcst_init_state_compare_orders__Gali_2015_chapter_3_nonlinear__2.png)
 
 This shows that the pruned third-order solution changes the dynamics due to the nonlinear solution and it's effect on the absolute difference between the steady state and the conditions on endogenous variables.
 
@@ -591,7 +598,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          periods = 10)
 ```
 
-![Gali 2015 conditional forecast - 10 periods](../assets/cnd_fcst_periods__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - 10 periods](assets/cnd_fcst_periods__Gali_2015_chapter_3_nonlinear__2.png)
 
 The x-axis automatically adjusts to show only 23 periods as this corresponds to the last period with a condition plus the 10 periods defined in the argument.
 
@@ -609,7 +616,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          periods = 30)
 ```
 
-![Gali 2015 conditional forecast - mixed period lengths](../assets/cnd_fcst_30_periods__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - mixed period lengths](assets/cnd_fcst_30_periods__Gali_2015_chapter_3_nonlinear__2.png)
 
 The x-axis adjusts to 50 periods, with the first plot ending after 23 periods and the second plot ending after 50 periods. The legend indicates which color corresponds to which combination of shocks and periods.
 
@@ -632,7 +639,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          variables = [:Y, :Pi])
 ```
 
-![Gali 2015 conditional forecast - selected variables (Y, Pi)](../assets/cnd_fcst_vars__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - selected variables (Y, Pi)](assets/cnd_fcst_vars__Gali_2015_chapter_3_nonlinear__1.png)
 
 The plot now displays the two selected variables (sorted alphabetically) and the plots enforcing the conditions on endogenous variables. The other two variables for which conditions were provided are not shown.
 
@@ -736,7 +743,7 @@ plot_conditional_forecast(FS2000,
                          variables = :all)
 ```
 
-![FS2000 conditional forecast - e_a shock with auxiliary variables](../assets/cnd_fcst_aux__FS2000__1.png)
+![FS2000 conditional forecast - e_a shock with auxiliary variables](assets/cnd_fcst_aux__FS2000__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in t+1 as expected in t.
 
@@ -808,7 +815,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_obc,
                          variables = :all)
 ```
 
-![Gali 2015 OBC conditional forecast - with OBC variables](../assets/cnd_fcst_all__Gali_2015_chapter_3_obc__3.png)
+![Gali 2015 OBC conditional forecast - with OBC variables](assets/cnd_fcst_all__Gali_2015_chapter_3_obc__3.png)
 
 The OBC-related variables appear in the last subplot, but note that OBCs are ignored with conditional forecasting.
 
@@ -831,7 +838,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          parameters = :β => 0.95)
 ```
 
-![Gali 2015 conditional forecast - `β = 0.95`](../assets/cnd_fcst_beta_95__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - `β = 0.95`](assets/cnd_fcst_beta_95__Gali_2015_chapter_3_nonlinear__1.png)
 
 The steady states and dynamics changed as a result of changing the discount factor, also because the absolute deviation of the conditons on the endogenous variables from the relevant steady state changed. To better visualize the differences between `β = 0.99` and `β = 0.95`, the two conditional forecasts can be overlaid (compared). Since parameter changes are permanent, first reset `β = 0.99` before overlaying the conditional forecast with `β = 0.95` on top of it:
 
@@ -845,7 +852,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          parameters = :β => 0.95)
 ```
 
-![Gali 2015 conditional forecast - comparing β values](../assets/cnd_fcst_compare_beta__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - comparing β values](assets/cnd_fcst_compare_beta__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend below the plot indicates which color corresponds to which `β` value, with the table underneath showing the relevant steady states. Note that both the steady states and dynamics differ across the two `β` values, even when the steady state remains the same (e.g., for `Y`).
 
@@ -857,7 +864,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          parameters = (:β => 0.97, :τ => 0.5))
 ```
 
-![Gali 2015 conditional forecast - multiple parameter changes](../assets/cnd_fcst_multi_params__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - multiple parameter changes](assets/cnd_fcst_multi_params__Gali_2015_chapter_3_nonlinear__2.png)
 
 Since the plot function calls now differ in multiple input arguments, the legend indicates which color corresponds to which input combination, with the table showing steady states for all three combinations. The change in steady state for the latest change means substantially different absolute differences relevant for the conditions and therefore also different size of shocks to enforce the conditions.
 
@@ -944,7 +951,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          conditions_in_levels = false)
 ```
 
-![Gali 2015 conditional forecast - conditions not in levels](../assets/cnd_fcst_no_levels__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - conditions not in levels](assets/cnd_fcst_no_levels__Gali_2015_chapter_3_nonlinear__2.png)
 
 The same works for higher order solutions, where then the conditions are interpreted as in difference to the stochastic steady state. The influence of risk and the nonlinear solution can be seen by overlaying the second order solution on top of the first order solution:
 
@@ -955,7 +962,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
                          algorithm = :second_order)
 ```
 
-![Gali 2015 conditional forecast - conditions not in levels (1st and 2nd order)](../assets/cnd_fcst_no_levels_second_order__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - conditions not in levels (1st and 2nd order)](assets/cnd_fcst_no_levels_second_order__Gali_2015_chapter_3_nonlinear__2.png)
 
 ## Plot Labels
 
@@ -981,7 +988,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
     label = "Alt. params")
 ```
 
-![Gali 2015 conditional forecast - custom labels](../assets/cnd_fcst_label__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - custom labels](assets/cnd_fcst_label__Gali_2015_chapter_3_nonlinear__2.png)
 
 The legend now displays the custom label names instead of sequential numbers (1 and 2). Additionally, the tables showing input differences and steady states use the custom labels in the first column instead of sequential numbers.
 
@@ -1048,7 +1055,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
     plot_type = :stack)
 ```
 
-![Gali 2015 conditional forecast - stacked](../assets/cnd_fcst_stack__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - stacked](assets/cnd_fcst_stack__Gali_2015_chapter_3_nonlinear__2.png)
 
 The `:stack` visualization shows how each condition contributes to the combined path, with the second condition's effect layered on top of the first, and the solid black line representing the total effect.
 
@@ -1074,7 +1081,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
     plot_type = :compare)
 ```
 
-![Gali 2015 conditional forecast - comparing β values](../assets/cnd_fcst_compare__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - comparing β values](assets/cnd_fcst_compare__Gali_2015_chapter_3_nonlinear__2.png)
 
 The `:compare` option (the default) makes it easy to see how parameter changes affect the conditional forecast for the same conditions on endogenous variables.
 
@@ -1129,7 +1136,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
     plot_type = :stack)
 ```
 
-![Gali 2015 conditional forecast - custom color palette](../assets/cnd_fcst_color__Gali_2015_chapter_3_nonlinear__2.png)
+![Gali 2015 conditional forecast - custom color palette](assets/cnd_fcst_color__Gali_2015_chapter_3_nonlinear__2.png)
 
 The colors of the bars now follow the custom color palette.
 
@@ -1141,7 +1148,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
     plot_attributes = Dict(:fontfamily => "computer modern"))
 ```
 
-![Gali 2015 conditional forecast - custom font](../assets/cnd_fcst_font__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - custom font](assets/cnd_fcst_font__Gali_2015_chapter_3_nonlinear__1.png)
 
 All text in the plot now uses the Computer Modern font. Note that font rendering inherits the constraints of the plotting backend (GR in this case).
 
@@ -1163,7 +1170,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
     plots_per_page = 2)
 ```
 
-![Gali 2015 conditional forecast - 2 plots per page](../assets/cnd_fcst_2_per_page__Gali_2015_chapter_3_nonlinear__3.png)
+![Gali 2015 conditional forecast - 2 plots per page](assets/cnd_fcst_2_per_page__Gali_2015_chapter_3_nonlinear__3.png)
 
 The first four pages display two variables (sorted alphabetically). The title indicates the current page and the total number of pages.
 
@@ -1232,7 +1239,7 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
     rename_dictionary = Dict(:Y => "Output", :Pi => "Inflation", :R => "Interest Rate"))
 ```
 
-![Gali 2015 conditional forecast - rename dictionary](../assets/cnd_fcst_rename_dict__Gali_2015_chapter_3_nonlinear__1.png)
+![Gali 2015 conditional forecast - rename dictionary](assets/cnd_fcst_rename_dict__Gali_2015_chapter_3_nonlinear__1.png)
 
 This feature is especially valuable when overlaying conditional forecasts from different models. Consider comparing FS2000 (which uses lowercase variable names like `c`) with `Gali_2015_chapter_3_nonlinear` (which uses uppercase variable names like `C`). The `rename_dictionary` allows harmonizing these names when plotting them together:
 
@@ -1267,7 +1274,7 @@ plot_conditional_forecast!(Gali_2015_chapter_3_nonlinear,
         ))
 ```
 
-![FS2000 and Gali 2015 conditional forecast - multiple models with rename dictionary](../assets/cnd_fcst_rename_dict2__multiple_models__2.png)
+![FS2000 and Gali 2015 conditional forecast - multiple models with rename dictionary](assets/cnd_fcst_rename_dict2__multiple_models__2.png)
 
 Both models now appear in the plot with consistent, readable labels, making comparison straightforward.
 
@@ -1302,7 +1309,7 @@ plot_conditional_forecast!(FS2000,
                             ))
 ```
 
-![FS2000 and Gali 2015 conditional forecast - multiple models with shock rename dictionary](../assets/cnd_fcst_rename_dict_shocks__multiple_models__7.png)
+![FS2000 and Gali 2015 conditional forecast - multiple models with shock rename dictionary](assets/cnd_fcst_rename_dict_shocks__multiple_models__7.png)
 
 The `rename_dictionary` accepts flexible type combinations for keys and values—both `Symbol` and `String` types work interchangeably:
 
@@ -1384,7 +1391,7 @@ plot_conditional_forecast(Backus_Kehoe_Kydland_1992,
                              "Y{F}" => "Foreign Output"))
 ```
 
-![Backus, Kehoe, Kydland 1992 conditional forecast - E{H} shock with rename dictionary](../assets/cnd_fcst_rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
+![Backus, Kehoe, Kydland 1992 conditional forecast - E{H} shock with rename dictionary](assets/cnd_fcst_rename_dict_string__Backus_Kehoe_Kydland_1992__1.png)
 
 Variables or shocks not included in the dictionary retain their default names. The renaming applies to all plot elements including legends, axis labels, and tables.
 

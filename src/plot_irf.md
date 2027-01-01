@@ -2,7 +2,14 @@
 
 Calling `plot_irf` computes IRFs for **every exogenous shock** and **every endogenous variable** by default, using the model's default solution method (first-order perturbation) and a **one-standard-deviation positive** shock.
 
-First, define and load a model:
+In order to run the examples on this page, the following packages need to be installed (e.g. `using Pkg; Pkg.add(["MacroModelling", "StatsPlots", "AxisKeys"])`) and loaded:
+
+```julia
+using MacroModelling, AxisKeys
+import StatsPlots
+```
+
+Next, define and load a model:
 
 ```julia
 @model Gali_2015_chapter_3_nonlinear begin
@@ -57,7 +64,7 @@ Now, plot the IRFs using the default settings:
 plot_irf(Gali_2015_chapter_3_nonlinear)
 ```
 
-![Gali 2015 IRF - eps_a shock](../assets/default_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock](assets/default_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The plots display every endogenous variable affected for each exogenous shock. Each page consists of multiple subplots, one per variable, and shows the response for a single shock at a time (mentioned in the title). The title includes the model name, shock identifier, sign of the impulse (positive by default), and the page indicator (e.g., `(1/3)`). Each subplot shows the steady state as a horizontal reference line (non-stochastic for first-order solutions, stochastic for higher orders). For strictly positive variables, a secondary axis displays percentage deviations.
 
@@ -88,7 +95,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock (first vs second order)](../assets/compare_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (first vs second order)](assets/compare_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The legend will display `:first_order` and `:second_order` to identify each line.
 
@@ -111,7 +118,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock (comparing β values across algorithms)](../assets/compare_beta_and_orders__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (comparing β values across algorithms)](assets/compare_beta_and_orders__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The legend will show `1` and `2`, with a table below the plot listing the parameter and algorithm values for each scenario.
 
@@ -125,7 +132,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     algorithm = :second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock (second order)](../assets/second_order_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock (second order)](assets/second_order_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The most notable difference is that at second order, dynamics are observed for `S`, which remains constant at first order (under certainty equivalence). Additionally, the steady state levels change because the stochastic steady state incorporates precautionary behavior (see horizontal lines).
 
@@ -134,7 +141,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock (first order)](../assets/first_order_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock (first order)](assets/first_order_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 To compare the two solution methods side by side, use `plot_irf!` to add to an existing plot:
 
@@ -147,7 +154,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock (first vs second order)](../assets/compare_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (first vs second order)](assets/compare_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The plots now show both solution methods overlaid. The first-order solution is shown in blue, the second-order solution in red, as indicated in the legend below the plot. Note that the steady state levels can be different for the two solution methods. For variables where the relevant steady state is the same for both methods (e.g., `A`), the level appears on the left axis and percentage deviations on the right axis. For variables where the steady state differs between methods (e.g., `C`), only absolute level deviations (`abs. Δ`) appear on the left axis. The relevant steady state levels are shown in a table below the plot for reference (rounded to help identify differences).
 
@@ -159,7 +166,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 IRF - eps_a shock (multiple orders)](../assets/multiple_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (multiple orders)](assets/multiple_orders_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 Note that the pruned third-order solution incorporates time-varying risk and reverses the sign of the response for `MC` and `N`. The additional solution appears as another colored line with corresponding entries in both the legend and the steady state table below.
 
@@ -202,7 +209,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     initial_state = vec(init_state))
 ```
 
-![Gali 2015 IRF - eps_a shock with custom initial state](../assets/custom_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with custom initial state](assets/custom_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 Note that the example also defines the shock `eps_a` to show how the model reacts to a shock to `A`. For more details on the `shocks` argument see the corresponding section.
 This shows the difference in the IRF compared to starting from the non-stochastic steady state. Setting `nu` to a higher level effectively combines the effects of shocks to both `nu` and `A`. Since this uses a linear solution, these effects can be separated by stacking the components. Start with the IRF from the initial state as defined above:
@@ -213,7 +220,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     initial_state = vec(init_state))
 ```
 
-![Gali 2015 IRF - no shock with initial state](../assets/no_shock_init_irf__Gali_2015_chapter_3_nonlinear__no_shock__1.png)
+![Gali 2015 IRF - no shock with initial state](assets/no_shock_init_irf__Gali_2015_chapter_3_nonlinear__no_shock__1.png)
 
 then stack the IRF from a shock to A on top of it:
 
@@ -223,7 +230,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     plot_type = :stack)
 ```
 
-![Gali 2015 IRF - stacked initial state and eps_a shock](../assets/stacked_init_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
+![Gali 2015 IRF - stacked initial state and eps_a shock](assets/stacked_init_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
 
 The two components are shown with labels explained in the table below. The blue bars represent the first input (no shock, non-zero initial state), while the red bars correspond to the second input (starting from the steady state with an `eps_a` shock). Both components add up to the solid line that is the same as in the case of combining the `eps_a` shock with the initial state.
 
@@ -266,7 +273,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock with initial state (multiple solutions)](../assets/multi_sol_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with initial state (multiple solutions)](assets/multi_sol_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The legend shows two lines, with their input differences detailed in the table below. The first line corresponds to the initial state used for the first order solution as well as the IRF using the first order solution and the second line corresponds to the initial state used for the second order solution and using the second order solution. Note that the steady states differ between the two solution methods, which also affects the initial states (except for `nu`, which is set to 0.1 in both cases). A second table below the first one shows the relevant steady states for both solution methods. Since the relevant steady state of `A` is the same for both methods, the corresponding subplot shows the level on the left axis and percentage deviations on the right axis. For all other variables, the relevant steady state differs between methods, so only absolute level deviations appear (`abs. Δ`) on the left axis, with steady states listed in the table at the bottom.
 
@@ -336,7 +343,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     algorithm = :pruned_third_order)
 ```
 
-![Gali 2015 IRF - eps_a shock with pruned 3rd order vector](../assets/pruned_3rd_vec_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with pruned 3rd order vector](assets/pruned_3rd_vec_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 Alternatively, a simple vector can be used for the initial state. In this case the values must be in levels and the impact of the initial state is assumed to have the full nonlinear effect in the first period:
 
@@ -369,7 +376,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     initial_state = vec(init_state))
 ```
 
-![Gali 2015 IRF - eps_a shock with initial state (all solution methods)](../assets/all_sol_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with initial state (all solution methods)](assets/all_sol_init_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 This shows that the pruned third-order solution changes the dynamics while maintaining the same steady states as the second-order solution.
 
@@ -384,7 +391,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock](../assets/single_shock_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock](assets/single_shock_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The same works if the shock name is input as a `String`:
 
@@ -400,9 +407,9 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = [:eps_a, :eps_z])
 ```
 
-![Gali 2015 IRF - eps_a shock](../assets/multi_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock](assets/multi_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
-![Gali 2015 IRF - eps_z shock](../assets/multi_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
+![Gali 2015 IRF - eps_z shock](assets/multi_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
 
 Multiple shocks can also be input as a `Tuple`:
 
@@ -427,7 +434,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :all)
 ```
 
-![Gali 2015 IRF - eps_nu shock](../assets/all_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_nu__1.png)
+![Gali 2015 IRF - eps_nu shock](assets/all_shocks_irf__Gali_2015_chapter_3_nonlinear__eps_nu__1.png)
 
 `:simulate` triggers random draws of all shocks. The seed can be set to get reproducible results (e.g. `import Random; Random.seed!(10)`).
 
@@ -441,7 +448,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
 plot_simulation(Gali_2015_chapter_3_nonlinear)
 ```
 
-![Gali 2015 IRF - simulated shocks](../assets/simulated_irf__Gali_2015_chapter_3_nonlinear__simulation__1.png)
+![Gali 2015 IRF - simulated shocks](assets/simulated_irf__Gali_2015_chapter_3_nonlinear__simulation__1.png)
 
 `:none` can be used in combination with an `initial_state` for deterministic simulations. See the section on `initial_state` for more details. Start by getting the initial state in levels:
 
@@ -478,7 +485,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     initial_state = vec(init_state))
 ```
 
-![Gali 2015 IRF - deterministic simulation from initial state](../assets/deterministic_irf__Gali_2015_chapter_3_nonlinear__no_shock__1.png)
+![Gali 2015 IRF - deterministic simulation from initial state](assets/deterministic_irf__Gali_2015_chapter_3_nonlinear__no_shock__1.png)
 
 Note how this is similar to a shock to `eps_nu` but instead `nu` is set to 0.1 in the initial state and the model evolves deterministically from there. In the title the reference to the shock disappeared as it was set to `:none`.
 
@@ -496,7 +503,7 @@ for s in shocks[2:end]
 end
 ```
 
-![Gali 2015 IRF - all shocks compared](../assets/compare_shocks_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
+![Gali 2015 IRF - all shocks compared](assets/compare_shocks_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
 
 All three shocks now appear overlaid in the same plot. The legend below the plot indicates which color corresponds to which shock and in the title the plot shows that all shocks are positive and includes multiple shocks.
 
@@ -525,7 +532,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = shock_keyedarray)
 ```
 
-![Gali 2015 IRF - shock series from KeyedArray](../assets/shock_series_irf__Gali_2015_chapter_3_nonlinear__shock_matrix__2.png)
+![Gali 2015 IRF - shock series from KeyedArray](assets/shock_series_irf__Gali_2015_chapter_3_nonlinear__shock_matrix__2.png)
 
 In the title it is now mentioned that the input is a series of shocks and the values of the shock processes `Z` and `nu` move with the shifted timing and note that the impact of the `eps_z` shock has a - in front of it in the model definition, which is why they both move in the same direction. Note also that the number of periods is prolonged by the number of periods in the shock input. This example defines 3 periods of shocks and the default number of periods is 40, so the result shows 43 periods in total.
 
@@ -570,7 +577,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     plot_type = :stack)
 ```
 
-![Gali 2015 IRF - stacked shock matrices](../assets/stacked_matrices_irf__Gali_2015_chapter_3_nonlinear__shock_matrix__2.png)
+![Gali 2015 IRF - stacked shock matrices](assets/stacked_matrices_irf__Gali_2015_chapter_3_nonlinear__shock_matrix__2.png)
 
 The blue bars correspond to the first shock matrix and the red to the second shock matrix and they are labeled accordingly in the legend below the plot. The solid line corresponds to the sum of both components. The result shows 46 periods as the second shock matrix has 6 periods and the first one 3 periods and the default number of periods is 40.
 
@@ -585,7 +592,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock (10 periods)](../assets/ten_periods_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (10 periods)](assets/ten_periods_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The x-axis automatically adjusts to show only 10 periods.
 
@@ -603,7 +610,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     periods = 20)
 ```
 
-![Gali 2015 IRF - mixed period lengths](../assets/mixed_periods_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
+![Gali 2015 IRF - mixed period lengths](assets/mixed_periods_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__1.png)
 
 The x-axis adjusts to 35 periods, with the first plot ending after 10 periods and the second plot ending after 35 periods. The legend indicates which color corresponds to which shock, and the title shows that multiple shocks are in the plot.
 
@@ -619,7 +626,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shock_size = -2)
 ```
 
-![Gali 2015 IRF - eps_a shock (size -2)](../assets/shock_size_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (size -2)](assets/shock_size_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 Note how the shock's sign is flipped and the response magnitude is increased.
 
@@ -634,7 +641,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     negative_shock = true)
 ```
 
-![Gali 2015 IRF - eps_z shock (negative)](../assets/negative_shock_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
+![Gali 2015 IRF - eps_z shock (negative)](assets/negative_shock_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
 
 ## Variables to Plot
 
@@ -647,7 +654,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     variables = [:Y, :Pi])
 ```
 
-![Gali 2015 IRF - selected variables (Y, Pi)](../assets/var_select_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - selected variables (Y, Pi)](assets/var_select_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The plot now displays only the two selected variables (sorted alphabetically), with two subplots for each shock.
 The same can be done using a `Tuple`:
@@ -736,7 +743,7 @@ plot_irf(FS2000,
     variables = :all)
 ```
 
-![FS2000 IRF - e_a shock with auxiliary variables](../assets/with_aux_vars_irf__FS2000__e_a__1.png)
+![FS2000 IRF - e_a shock with auxiliary variables](assets/with_aux_vars_irf__FS2000__e_a__1.png)
 
 Both `c` and `P` appear twice: once as the variable itself and once as an auxiliary variable with the `ᴸ⁽¹⁾` superscript, representing the value of the variable in t+1 as expected in t.
 
@@ -800,12 +807,12 @@ plot_irf(Gali_2015_chapter_3_obc,
     variables = :all)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock with OBC variables](../assets/with_obc_vars_irf__Gali_2015_chapter_3_obc__eps_z__3.png)
+![Gali 2015 OBC IRF - eps_z shock with OBC variables](assets/with_obc_vars_irf__Gali_2015_chapter_3_obc__eps_z__3.png)
 
 The OBC-related variables appear in the last subplot.
 Note that with the `eps_z` shock, the interest rate `R` hits the effective lower bound in period 1:
 
-![Gali 2015 OBC IRF - eps_z shock hitting lower bound](../assets/with_obc_vars_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock hitting lower bound](assets/with_obc_vars_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 Each argument of the `max` statement is an auxiliary variable, which measures the distance to the effective lower bound. See [How the constraints are enforced](@ref). For this specific model, examine the equations the parser generated to enforce the OBC:
 
@@ -838,7 +845,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock (`β = 0.95`)](../assets/beta_095_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (`β = 0.95`)](assets/beta_095_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The steady states and dynamics changed as a result of changing the discount factor. To better visualize the differences between `β = 0.99` and `β = 0.95`, the two IRFs can be overlaid (compared). Since parameter changes are permanent, first reset `β = 0.99` before overlaying the IRF with `β = 0.95` on top of it:
 
@@ -852,7 +859,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock comparing β values](../assets/compare_beta_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock comparing β values](assets/compare_beta_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The legend below the plot indicates which color corresponds to which `β` value, with the table underneath showing the relevant steady states. Note that both the steady states and dynamics differ across the two `β` values, even when the steady state remains the same (e.g., for `Y`).
 
@@ -864,7 +871,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
-![Gali 2015 IRF - eps_a shock with multiple parameter changes](../assets/multi_params_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock with multiple parameter changes](assets/multi_params_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 Since the plot function calls now differ in multiple input arguments, the legend indicates which color corresponds to which input combination, with the table showing steady states for all three combinations.
 
@@ -934,7 +941,7 @@ plot_irf(Gali_2015_chapter_3_obc,
     shock_size = 3)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock with OBC](../assets/obc_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock with OBC](assets/obc_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 Then overlay the IRF ignoring the OBC:
 
@@ -946,7 +953,7 @@ plot_irf!(Gali_2015_chapter_3_obc,
     ignore_obc = true)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock comparing with and without OBC](../assets/compare_obc_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock comparing with and without OBC](assets/compare_obc_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 The legend indicates which color corresponds to which `ignore_obc` value. Note how the interest rate `R` hits the effective lower bound in periods 1-3 when OBC is enforced (blue line) but not when OBC is ignored (red line). The dynamics of other variables also change when OBC is enforced. Enforcing the OBC results in a deeper and longer recession. The length of the lower bound period depends on the size of the shock.
 
@@ -966,7 +973,7 @@ plot_irf(Gali_2015_chapter_3_obc,
     shock_size = 3)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock GIRF](../assets/obc_girf_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock GIRF](assets/obc_girf_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 then overlay the standard IRF:
 
@@ -977,7 +984,7 @@ plot_irf!(Gali_2015_chapter_3_obc,
     shock_size = 3)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock comparing GIRF vs standard](../assets/obc_girf_compare_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock comparing GIRF vs standard](assets/obc_girf_compare_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 The legend indicates which color corresponds to which `generalised_irf` value. Note how the interest rate `R` hits the effective lower bound in periods 1-3 when using the standard IRF (red line). This suggests that the GIRF's accepted draws include many cases where the OBC is not binding. This can be confirmed by also overlaying the IRF ignoring the OBC.
 
@@ -989,7 +996,7 @@ plot_irf!(Gali_2015_chapter_3_obc,
     ignore_obc = true)
 ```
 
-![Gali 2015 OBC IRF - eps_z shock GIRF vs standard vs no OBC](../assets/obc_all_compare_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
+![Gali 2015 OBC IRF - eps_z shock GIRF vs standard vs no OBC](assets/obc_all_compare_irf__Gali_2015_chapter_3_obc__eps_z__1.png)
 
 The IRF ignoring the OBC shows `R` falling more, confirming that the GIRF draws include cases where the OBC is binding. Enforcing the OBC results in a deeper and longer recession. The length of the lower bound period depends on the size of the shock.
 
@@ -1002,7 +1009,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     algorithm = :pruned_second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock GIRF (pruned 2nd order)](../assets/girf_2nd_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock GIRF (pruned 2nd order)](assets/girf_2nd_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 Some lines are quite jittery, highlighting the state-dependent nature of the GIRF and the dominant effect of the randomness of the draws (e.g., `N` or `MC`).
 
@@ -1014,7 +1021,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :pruned_second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock GIRF vs standard (pruned 2nd order)](../assets/girf_compare_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock GIRF vs standard (pruned 2nd order)](assets/girf_compare_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The comparison reveals that the response of `S` is highly state-dependent and can go either way depending on the economy's state when the shock occurs. The same applies to `W_real`, while other variables are less state-dependent, making the GIRF and standard IRF more similar.
 
@@ -1043,7 +1050,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
 
 The lines are now less jittery due to the increased number of draws:
 
-![Gali 2015 IRF - eps_a shock GIRF with 1000 draws](../assets/girf_1000_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock GIRF with 1000 draws](assets/girf_1000_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 then overlay the GIRF with 5000 draws:
 
@@ -1057,7 +1064,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
 
 The lines are even smoother with the further increase in draws:
 
-![Gali 2015 IRF - eps_a shock GIRF with 5000 draws](../assets/girf_5000_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock GIRF with 5000 draws](assets/girf_5000_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 To fully cover the model's ergodic distribution, consider increasing the number of warmup iterations as well. The following example overlays the standard IRF for the pruned second-order solution with the GIRF using 5000 draws and 500 warmup iterations:
 
@@ -1074,7 +1081,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     algorithm = :pruned_second_order)
 ```
 
-![Gali 2015 IRF - eps_a shock GIRF with 5000 draws and 500 warmup](../assets/girf_5000_500_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock GIRF with 5000 draws and 500 warmup](assets/girf_5000_500_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 With this configuration, the difference between the GIRF and standard IRF is minimal. This suggests the average IRF (using sufficient amount of draws as well as warmup draws) is similar to the standard IRF but there is substantial state dependence in the model with a second-order pruned solution for a one-standard-deviation `eps_a` shock.
 
@@ -1097,7 +1104,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     label = "Alt. params")
 ```
 
-![Gali 2015 IRF - eps_a shock with custom labels](../assets/custom_labels_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - eps_a shock with custom labels](assets/custom_labels_irf__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The legend now displays the custom label names instead of sequential numbers (1 and 2). Additionally, the tables showing input differences and steady states use the custom labels in the first column instead of sequential numbers.
 
@@ -1153,7 +1160,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     plot_type = :stack)
 ```
 
-![Gali 2015 IRF - stacked shocks (eps_a and eps_nu)](../assets/stack__Gali_2015_chapter_3_nonlinear__multiple_shocks__2.png)
+![Gali 2015 IRF - stacked shocks (eps_a and eps_nu)](assets/stack__Gali_2015_chapter_3_nonlinear__multiple_shocks__2.png)
 
 The `:stack` visualization shows how each shock contributes to the total response, with the second shock's effect layered on top of the first, and the solid black line representing the total effect.
 
@@ -1174,7 +1181,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     plot_type = :compare)
 ```
 
-![Gali 2015 IRF - comparing β values](../assets/compare__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
+![Gali 2015 IRF - comparing β values](assets/compare__Gali_2015_chapter_3_nonlinear__eps_a__2.png)
 
 The `:compare` option (the default) makes it easy to see how parameter changes affect the IRF magnitude and persistence.
 
@@ -1227,7 +1234,7 @@ for s in shocks[2:end]
 end
 ```
 
-![Gali 2015 IRF - all shocks with custom color palette](../assets/custom_colors_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__2.png)
+![Gali 2015 IRF - all shocks with custom color palette](assets/custom_colors_irf__Gali_2015_chapter_3_nonlinear__multiple_shocks__2.png)
 
 The colors of the shocks now follow the custom color palette.
 
@@ -1239,7 +1246,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     plot_attributes = Dict(:fontfamily => "computer modern"))
 ```
 
-![Gali 2015 IRF - eps_a shock with custom font](../assets/custom_font_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock with custom font](assets/custom_font_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 All text in the plot now uses the Computer Modern font. Note that font rendering inherits the constraints of the plotting backend (GR in this case)—for example, the superscript `⁺` is not rendered properly for this font.
 
@@ -1255,7 +1262,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     plots_per_page = 2)
 ```
 
-![Gali 2015 IRF - eps_a shock (2 plots per page)](../assets/two_per_page_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+![Gali 2015 IRF - eps_a shock (2 plots per page)](assets/two_per_page_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
 
 The first page displays the first two variables (sorted alphabetically) with two subplots for each shock. The title indicates the current page and the total number of pages.
 
@@ -1304,7 +1311,7 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     rename_dictionary = Dict(:Y => "Output", :Pi => "Inflation", :R => "Interest Rate"))
 ```
 
-![Gali 2015 IRF - eps_z shock rename dictionary](../assets/rename_dict_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
+![Gali 2015 IRF - eps_z shock rename dictionary](assets/rename_dict_irf__Gali_2015_chapter_3_nonlinear__eps_z__1.png)
 
 This feature is especially valuable when overlaying IRFs from different models. Consider comparing FS2000 (which uses lowercase variable names like `c`) with `Gali_2015_chapter_3_nonlinear` (which uses uppercase like `C`). The `rename_dictionary` allows harmonizing these names when plotting them together:
 
@@ -1320,7 +1327,7 @@ plot_irf!(Gali_2015_chapter_3_nonlinear,
     rename_dictionary = Dict(:C => "Consumption", :Y => "Output", :R => "Interest Rate"))
 ```
 
-![FS2000 and Gali 2015 IRF - multiple models with rename dictionary](../assets/rename_dict_irf__multiple_models__multiple_shocks__1.png)
+![FS2000 and Gali 2015 IRF - multiple models with rename dictionary](assets/rename_dict_irf__multiple_models__multiple_shocks__1.png)
 
 Both models now appear in the plot with consistent, readable labels, making comparison straightforward.
 
@@ -1338,7 +1345,7 @@ plot_irf!(FS2000,
     rename_dictionary = Dict(:e_a => "Technology Shock", :e_m => "Monetary Policy Shock"))
 ```
 
-![FS2000 and Gali 2015 IRF - multiple models with shock rename dictionary](../assets/rename_dict_shock_irf__multiple_models__Technology Shock__2.png)
+![FS2000 and Gali 2015 IRF - multiple models with shock rename dictionary](assets/rename_dict_shock_irf__multiple_models__Technology Shock__2.png)
 
 The `rename_dictionary` accepts flexible type combinations for keys and values—both `Symbol` and `String` types work interchangeably:
 
@@ -1414,7 +1421,7 @@ plot_irf(Backus_Kehoe_Kydland_1992,
                              "Y{F}" => "Foreign Output"))
 ```
 
-![Backus, Kehoe, Kydland 1992 IRF - E{H} shock with rename dictionary](../assets/rename_dict_irf__Backus_Kehoe_Kydland_1992__E{H}__1.png)
+![Backus, Kehoe, Kydland 1992 IRF - E{H} shock with rename dictionary](assets/rename_dict_irf__Backus_Kehoe_Kydland_1992__E{H}__1.png)
 
 Variables or shocks not included in the dictionary retain their default names. The renaming applies to all plot elements including legends, axis labels, and tables.
 

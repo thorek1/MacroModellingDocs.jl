@@ -4,6 +4,9 @@
 # Run it from the MacroModelling.jl folder, with this repository in docs/.
 
 ## Setup
+const GENERATION_START = time()
+get!(ENV, "GKSwstype", "100") # GR does not open windows
+
 # using Revise
 using MacroModelling
 import StatsPlots
@@ -2494,6 +2497,7 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear,
 
 ## Solution Algorithm
 
+Random.seed!(10) # with some random data the second order inversion filter finds no shocks
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
 plot_model_estimates(Gali_2015_chapter_3_nonlinear,
                      sim_data,
@@ -2932,7 +2936,6 @@ import Turing: NUTS, sample, logpdf
 import FlexiChains
 import ADTypes: AutoZygote
 # import Zygote
-using Serialization
 
 @model FS2000 begin
     dA[0] = exp(gam + z_e_a  *  e_a[x])
@@ -3017,36 +3020,11 @@ end
 
 FS2000_loglikelihood = FS2000_loglikelihood_function(prior_distributions, data, FS2000)
 
-# n_samples = 100
+# A new chain is drawn on every run. A serialised chain cannot be read reliably with
+# other versions of Julia or the packages, and would not reflect the current likelihood.
+n_samples = 1000
 
-# chain_NUTS = sample(FS2000_loglikelihood, NUTS(), n_samples, progress = false, initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values)))
-
-# open("docs/src/assets/chain_NUTS.jls", "w") do io
-#     serialize(io, chain_NUTS)
-# end
-
-chain_path = "docs/src/assets/chain_NUTS.jls"
-chain_NUTS = if isfile(chain_path)
-    chn = open(deserialize, chain_path)
-    # Deserialized OrderedDicts can have stale hash slots, which breaks
-    # key lookup (and therefore `_split_varnames`). Rebuild the internal
-    # dict in place so lookups work again.
-    let d = chn._data
-        items = collect(pairs(d))
-        empty!(d)
-        for (k, v) in items
-            d[k] = v
-        end
-    end
-    chn
-else
-    n_samples = 1000
-    chain = sample(FS2000_loglikelihood, NUTS(), n_samples, progress = false, initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values)))
-    open(chain_path, "w") do io
-        serialize(io, chain)
-    end
-    chain
-end
+chain_NUTS = sample(FS2000_loglikelihood, NUTS(), n_samples, progress = false, initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values)))
 
 # ensure output directory exists and save the chain plot as PNG
 # Rename the vector-valued `parameters` key into one scalar key per model
@@ -3054,7 +3032,7 @@ end
 # `parameters[1]`, `parameters[2]`, ...
 parameter_names = Symbol.(get_parameters(FS2000))
 let
-    split_chain = FlexiChains._split_varnames(chain_NUTS)
+    split_chain, _ = FlexiChains._split_varnames(chain_NUTS)
     ordered_vns = collect(FlexiChains.parameters(split_chain))
     @assert length(ordered_vns) == length(parameter_names)
     VN = FlexiChains.VarName
@@ -3067,6 +3045,41 @@ p = plot(chain_NUTS_named)
 savefig(p, joinpath("./docs/src/assets", "FS2000_chain_NUTS.png"))
 
 # ![NUTS chain](../assets/FS2000_chain_NUTS.png)
+
+# Filter-free estimation (see the section in tutorials/estimation.md)
+import LinearAlgebra: I
+import ADTypes: AutoMooncake
+import Mooncake
+
+Turing.@model function FS2000_filter_free_function(prior_distributions, data, m, algorithm, n_shocks, n_periods)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    me_std     ~ InverseGamma(0.005, Inf, μσ = true)
+    shocks_vec ~ Turing.MvNormal(zeros(n_shocks * n_periods), I)
+
+    shocks = collect(reshape(shocks_vec, n_shocks, n_periods))
+
+    Turing.@addlogprob! get_loglikelihood(m, data, parameters, shocks, me_std; algorithm = algorithm)
+end
+
+n_shocks  = length(get_shocks(FS2000))
+n_periods = size(data, 2)
+
+FS2000_filter_free = FS2000_filter_free_function(prior_distributions, data, FS2000, :pruned_second_order, n_shocks, n_periods)
+
+chain_filter_free = sample(FS2000_filter_free,
+                           NUTS(500, 0.65; max_depth = 8, adtype = AutoMooncake(; config = nothing)),
+                           500,
+                           progress = false,
+                           initial_params = Turing.InitFromParams((; parameters = FS2000.parameter_values,
+                                                                     me_std = 0.005,
+                                                                     shocks_vec = zeros(n_shocks * n_periods))))
+
+plot_model_estimates(FS2000, data,
+                     reshape(Turing.mean(chain_filter_free[:shocks_vec]), n_shocks, n_periods),
+                     Turing.mean(chain_filter_free[:me_std]),
+                     parameters = Turing.mean(chain_filter_free[:parameters]),
+                     algorithm = :pruned_second_order,
+                     save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_filter_free)
 
 
 parameter_mean = collect(values(mean(chain_NUTS); parameters_only = true))
@@ -3474,14 +3487,14 @@ let
     for f in readdir(repo_root)
         endswith(f, ".md") || continue
         for line in eachline(joinpath(repo_root, f))
-            for m in eachmatch(r"docs/src/assets/([^\)\"]+\.\w+)", line)
+            for m in eachmatch(r"assets/([^\)\"]+\.\w+)", line)
                 push!(referenced, m.captures[1])
             end
         end
     end
 
     # Also keep files used as inputs by this script
-    push!(referenced, "chain_NUTS.jls")
+    push!(referenced, "FS2000_data.csv")
 
     # Delete unreferenced files
     n_deleted = 0
@@ -3492,4 +3505,11 @@ let
         end
     end
     println("Cleaned up $n_deleted unreferenced files from docs/src/assets/ (kept $(length(referenced)) referenced files)")
+
+    # Every picture in the documentation must exist and should come from this run
+    pictures = sort([f for f in referenced if endswith(f, ".png")])
+    missing_pictures = [f for f in pictures if !isfile(joinpath(assets_dir, f))]
+    stale_pictures = [f for f in pictures if isfile(joinpath(assets_dir, f)) && mtime(joinpath(assets_dir, f)) < GENERATION_START - 1]
+    isempty(stale_pictures) || @warn "Pictures which were not regenerated by this run (the committed version is used)" stale_pictures
+    isempty(missing_pictures) || error("Pictures referenced in the documentation which do not exist: " * join(missing_pictures, ", "))
 end
