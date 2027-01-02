@@ -1,12 +1,18 @@
 # Solution Errors
 
-The `plot_solution_error` function shows how far a perturbation solution is from solving the equations of the model. It is the counterpart of [`plot_solution`](@ref): the chosen state is on the x-axis, but each subplot shows the error of one equation instead of one variable.
+The `plot_solution_error` function shows how far a perturbation solution is from solving the equations of the model. It is the counterpart of [`plot_solution`](@ref): the chosen state is on the x-axis, but each subplot shows the error of one equation instead of one variable. [`get_solution_error`](@ref) returns the errors as numbers.
 
 A perturbation solution is exact only close to the non-stochastic steady state. The error tells how far from it the solution can be trusted, and whether a higher order is worth it.
 
 ## What the error is
 
 For each value of the chosen state the present variables follow from the solution, with all other states in the relevant steady state and no shocks in the present period. The variables of the next period follow from the solution as well, for each of the possible shocks of the next period. The residual of an equation is the expectation of what is left of it (written as an expression that is equal to 0), computed by numerical integration over these shocks.
+
+By default (`euler_errors = true`) these are Euler errors: only the equations with expectations are shown. The solution gives as many variables as there are such equations, as a policy function. All other variables of the present and the next period follow exactly from the equations without expectations, for example capital from the resource constraint. The whole error is then in the equations with expectations. At extreme shocks of the next period the equations without expectations can have no solution. The values of the solution are used there. With `euler_errors = false` all variables come from the solution, which then solves the equations without expectations only approximately as well, and these are shown too:
+
+```julia
+plot_solution_error(Gali_2015_chapter_3_nonlinear, :A, euler_errors = false)
+```
 
 A residual is in the units of its equation, so residuals of different equations cannot be compared. By default (`dimensionless = true`) the plots therefore show the dimensionless error of Judd (1992): the relative change of one variable of the present period with which the equation holds, with the variables of the next period unchanged. For the Euler equation
 
@@ -36,7 +42,7 @@ plot_solution_error(Gali_2015_chapter_3_nonlinear, :A)
 
 ![Gali 2015 solution error](assets/solution_error__Gali_2015_chapter_3_nonlinear__A__1.png)
 
-The first three subplots summarise the errors at each value of the state: the largest, the mean and the median over the equations that have a subplot of their own. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown and do not count in the mean and the median.
+The first three subplots summarise the errors at each value of the state: the largest, the mean and the median over the selected equations. The other subplots show one equation each, with its number and text in the title. Equations that the solution solves exactly (errors below 1e-12 at all values of the state) are not shown and do not count in the mean and the median.
 
 ## Compare solutions with `plot_solution_error!`
 
@@ -72,9 +78,34 @@ plot_solution_error!(Gali_2015_chapter_3_nonlinear, :A,
 
 The parts have a sign and add up to the total. The plots show absolute values, so the lines do not add up: parts with opposite signs can partly cancel in the total.
 
-At first order the approximation error is zero at the steady state and grows with the distance from it. The error due to risk is present also at the steady state, in equations with expectations. This is why the smallest total error is not always at the steady state. At second and third order the error due to risk also includes the errors of the risk terms of the solution, which occur in equations without expectations as well.
+At first order the approximation error is zero at the steady state and grows with the distance from it. The error due to risk is present also at the steady state, in equations with expectations. This is why the smallest total error is not always at the steady state. At second and third order the error due to risk also includes the errors of the risk terms of the solution.
+
+A higher order has a smaller approximation error near the steady state, but not everywhere. Far from the steady state a higher order can have a larger error than a lower one, because a polynomial of higher degree moves away faster.
 
 For second and third order solutions the parts are not available with occasionally binding constraints enforced.
+
+## Errors as numbers
+
+[`get_solution_error`](@ref) computes the errors at the states which the economy visits. It simulates the solution (`periods = 1000` states after `warmup_iterations = 500`) and returns the mean, median and maximum of the absolute errors for each equation and for all equations together (`All`):
+
+```julia
+import Random; Random.seed!(10)
+
+get_solution_error(Gali_2015_chapter_3_nonlinear)
+```
+
+```
+Equations                                           Mean     Median    Max
+Q[0] - ((β * (C[1] / C[0]) ^ -σ * Z[1]) / ...       0.0049   0.004     0.26
+R[0] - Pi[1] * realinterest[0]                      0.006    0.003     0.63
+x_aux_1[0] - (MC[0] * Y[0] * Z[0] * C[0] ^ -σ ...   0.084    0.0079    19.0
+x_aux_2[0] - (Y[0] * Z[0] * C[0] ^ -σ + ...         0.022    0.0097    1.9
+All                                                 0.029    0.0046    19.0
+```
+
+The mean error in the first equation is 0.5 % of consumption. The large maximum comes from a few simulated states far from the steady state.
+
+`algorithm`, `euler_errors`, `dimensionless`, `equations` and `error_type` work as in `plot_solution_error`. The run time grows with `periods` and with the number of quadrature nodes. With `quadrature_nodes = 5` instead of the automatic 9 per shock, this example is about ten times faster and the numbers change by less than 2 %.
 
 ## Arguments
 
