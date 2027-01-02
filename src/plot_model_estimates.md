@@ -419,6 +419,48 @@ get_shock_decomposition(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path)
 
 The band does not need a shock path. With a filter it can be added with the keyword argument `measurement_error_std`. Note that `measurement_error_std` is a standard deviation and only affects the plot, while `measurement_error` is a variance and an input to the filter.
 
+A shock path can be combined with [parameters that change over time](how-to/break_points.md#Counterfactuals-with-a-given-path-of-shocks). The model is then simulated along the path with the parameters of each period.
+
+## Initial state
+
+The `initial_state` argument [Default: `[0.0]`, Type: `Union{Vector{Vector{Float64}},Vector{Float64}}`] sets the state of the model before the first period of the sample (before the warmup periods, if there are any). By default, the estimates start from the relevant steady state, or from the ergodic mean with the quadratic, cubic, and Ivashchenko Kalman filters. All filters and filter-free shock paths use it, and the section on [the initial state of the filters](filters.md#The-initial-state) describes how each filter does so. The format is the same as for IRFs (see [initial state of IRFs](plot_irf.md#Initial-State)).
+
+For example, the following sample starts in a deep recession, in which the technology level `A` is 10 % below its steady state:
+
+```julia
+init_state = get_irf(Gali_2015_chapter_3_nonlinear,
+    shocks = :none,
+    variables = :all,
+    periods = 1,
+    levels = true)
+
+init_state(:A,:,:) .= 0.9
+
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, initial_state = vec(init_state))([:Y],:,:simulate)
+```
+
+The first estimates start from the steady state, and the second ones from the state which generated the data:
+
+```julia
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
+
+plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
+```
+
+![Gali 2015 model estimates - initial state](assets/estimates_init_state__Gali_2015_chapter_3_nonlinear__1.png)
+
+In the legend, `nothing` stands for the default start, and `#1` for the given state. Without `initial_state`, the filter assumes that `A` starts around its steady state, and therefore explains a part of the low output with other shocks. The difference between the two estimates becomes smaller over time.
+
+In the shock decomposition, the effect of `initial_state` is part of the initial value:
+
+```julia
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state))
+```
+
+![Gali 2015 model estimates - shock decomposition with an initial state](assets/estimates_init_state_decomposition__Gali_2015_chapter_3_nonlinear__2.png)
+
+The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept `initial_state` in the same way, and `get_loglikelihood` takes it as positional argument after the parameter values.
+
 ## Presample periods
 
 The `presample_periods` argument [Default: `0`, Type: `Int`] specifies the number of periods at the beginning of the data that are not shown in the plots but are used for filtering. This is useful if the goal is to view only later periods in the sample, while still using the earlier periods for filtering.
@@ -926,6 +968,42 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
                      sim_data,
                      parameters = param_vals)
 ```
+
+### Break points
+
+Parameters can also change at given periods of the sample. To do so, provide the new parameter values by period, for example as a `Dict` from period to parameter values. The periods count the columns of the data:
+
+```julia
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, parameters = Dict(20 => :β => 0.985))([:Y],:,:simulate)
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear,
+                     sim_data,
+                     parameters = Dict(20 => :β => 0.985))
+```
+
+![Gali 2015 model estimates - break point](assets/estimates_break_point__Gali_2015_chapter_3_nonlinear__2.png)
+
+The parameters defined previously apply until period 19 and from period 20 onwards `β` is 0.985. All values are relative to the relevant steady state before the first break point. The shock decomposition has one more component, `Break points`, which is the path of the model without shocks. The contribution of a shock is the difference between the paths with and without this shock. The forecast uses the parameters of the last period of the sample. With `shock_decomposition = false`, the black line shows the relevant steady state, which steps to its new value at the break point.
+
+If the periods of the data have dates as labels, the break points can be dates as well. The new values apply from the first period of the data at or after the date:
+
+```julia
+using Dates
+
+dates = Date(2000, 1, 1) .+ Month.(3 .* (0:size(sim_data, 2) - 1))
+
+dated_data = KeyedArray(collect(sim_data), Variables = [:Y], Quarters = dates)
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear,
+                     dated_data,
+                     parameters = Dict(Date(2004, 10, 1) => :β => 0.985))
+```
+
+A `KeyedArray` with parameters in rows and periods in columns can use any labels of the periods in the data (e.g. `"2004Q4"`). Integers always count the columns of the data.
+
+The other input formats are described in the section on [break points of IRFs](plot_irf.md#Break-points). Agents do not anticipate the change, and the parameter values of the model are the same before and after the call.
+
+Break points are available for all filters and their options (e.g. `smooth`, `warmup_iterations`, or `measurement_error`). With `marginal_contribution = true` (pruned solutions) each shock contribution includes its share of the nonlinearities. The functions `get_estimated_variables`, `get_estimated_shocks`, `get_estimated_variable_standard_deviations`, `get_model_estimates`, and `get_shock_decomposition` accept break points in the same way.
 
 ## Plot Labels
 

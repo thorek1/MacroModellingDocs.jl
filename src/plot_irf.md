@@ -929,6 +929,43 @@ plot_irf(Gali_2015_chapter_3_nonlinear,
     shocks = :eps_a)
 ```
 
+### Break points
+
+Parameters can also change at given periods of the simulation. To do so, provide the new parameter values by period, for example as a `Dict` from period to parameter values:
+
+```julia
+plot_irf(Gali_2015_chapter_3_nonlinear,
+    parameters = Dict(10 => :β => 0.97),
+    shocks = :eps_a)
+```
+
+![Gali 2015 IRF - eps_a shock with a break point](assets/break_point_irf__Gali_2015_chapter_3_nonlinear__eps_a__1.png)
+
+The parameters defined previously apply until period 9 and from period 10 onwards `β` is 0.97. The black line shows the relevant steady state, which steps to its new value in period 10, and the right axis shows the deviation from the steady state before the first break point. The output continues for `periods` periods after the last break point.
+
+Agents do not anticipate the change and take the parameter values of the current period as permanent. The state variables carry over their level when the parameters change, other variables can jump, and all variables then converge to the new steady state. With `shocks = :none` the plot shows only this transition.
+
+For more than one parameter and period, a `KeyedArray` with parameters in rows and periods in columns can be used. Entries which are `nothing`, `missing`, or `NaN` leave the parameter unchanged:
+
+```julia
+using AxisKeys
+
+break_points = KeyedArray([0.97    0.98
+                           nothing 0.5],
+                           Parameters = [:β, :τ],
+                           Periods = [10, 30])
+
+plot_irf(Gali_2015_chapter_3_nonlinear,
+    parameters = break_points,
+    shocks = :none)
+```
+
+This is the same as `parameters = Dict(10 => :β => 0.97, 30 => (:β => 0.98, :τ => 0.5))`. A value for period `0` changes the parameters before the first simulated period.
+
+The guide on [parameters that change over time](how-to/break_points.md) shows more examples.
+
+In contrast to the parameter changes above, break points are not permanent: the parameter values of the model are the same before and after the call. Break points work with all solution algorithms and with occasionally binding constraints. Generalised IRFs with break points are the average difference between the paths with the shock and the break points, and the paths without both. The functions `get_irf`, `simulate`, `plot_irf!`, and `plot_simulation` accept break points in the same way. Break points are also available for [model estimates](plot_model_estimates.md#Break-points), [conditional forecasts](plot_conditional_forecast.md#Break-points), and the [likelihood](filters.md#Break-points). `get_irf` returns deviations from the steady state of the parameters in the respective period, unless `levels = true`.
+
 ## Ignoring Occasionally Binding Constraints
 
 The `ignore_obc` argument (default: `false`, type: `Bool`), when `true`, ignores occasionally binding constraints (OBC) even if they are part of the model. This is useful for comparing dynamics with and without OBC.

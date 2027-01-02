@@ -308,6 +308,19 @@ plot_irf(Gali_2015_chapter_3_obc,
 
 The effective lower bound is binding after all three shocks but the length of the constraint being binding varies with the shock size and is completely endogenous.
 
+The bound can also change over time. Here, the effective lower bound is 1 until period 9 and 0.99 from period 10 onwards:
+
+```@repl howto_obc
+plot_irf(Gali_2015_chapter_3_obc, 
+            shocks = sks, 
+            parameters = Dict(10 => :R̄ => 0.99),
+            periods = 10)
+```
+
+![Shock_series_elb_break_point](../assets/obc_irf_break_point__Gali_2015_chapter_3_obc__shock_matrix__1.png)
+
+The shock in period 5 has the same effect as before. After the shocks in periods 10 and 15 the interest rate can go below 1. The guide on [parameters that change over time](break_points.md) describes the input formats.
+
 Last but not least, the simulated moments of the model can be obtained (theoretical moments are not available):
 
 ```@repl howto_obc

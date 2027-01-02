@@ -56,7 +56,7 @@ Select a filter with the `filter` keyword:
 get_loglikelihood(model, data, parameters; filter = :kalman)
 ```
 
-Two inputs cut across all of them and are covered separately below: `measurement_error`, the noise on the observation, and `initial_covariance`, the prior on the state at the start of the sample. There is also a [filter-free likelihood](@ref "The filter-free likelihood") that does not integrate the shocks out at all, but treats them as parameters to be sampled.
+Two inputs cut across all of them and are covered separately below: `measurement_error`, the noise on the observation, and `initial_covariance`, the prior on the state at the start of the sample. The state from which a filter starts can be set with [`initial_state`](#The-initial-state). There is also a [filter-free likelihood](@ref "The filter-free likelihood") that does not integrate the shocks out at all, but treats them as parameters to be sampled.
 
 ## Choosing a filter
 
@@ -538,6 +538,32 @@ The options are `:theoretical` (the ergodic covariance solving ``\Sigma = A\Sigm
 
 !!! warning "Timing convention differs between filters"
     The particle filters' `initial_covariance` is ``\mathrm{Var}(x_0)`` — the cloud is drawn around the initial state and *then* propagated — whereas the Kalman filter's is ``P_1 = \mathrm{Var}(x_1)``, the first *predicted* state. They correspond as ``P_1 = A\,\mathrm{Var}(x_0)\,A' + BB'``. This is invisible at the `:theoretical` default, because the ergodic covariance is the fixed point of exactly that map and so is carried to itself — which is why passing `:theoretical` to both lines them up. It matters as soon as you supply a matrix: to reproduce a Kalman run with ``P_1 = BB'`` you must pass a **zero** matrix to the particle filter, not ``BB'``.
+
+### The initial state
+
+`initial_state` is the state of the economy before the first period of the sample (before the warmup periods, if there are any). By default, the filters start from a steady state. If the sample starts far away from it, for example in a crisis, the default start can give wrong estimates for the first periods, and a low likelihood. All filters take `initial_state` in the same way:
+
+| filter | start by default | with `initial_state` |
+|---|---|---|
+| `:kalman` | non-stochastic steady state, covariance from `initial_covariance` | the given state is the mean, the covariance does not change |
+| `:quadratic_kalman`, `:cubic_kalman`, `:ivashchenko_kalman` | mean and covariance of the ergodic distribution, or the covariance from `initial_covariance` | the given state is the mean, the covariance does not change |
+| particle filters | relevant steady state, cloud from `initial_covariance` | the given state is the centre of the cloud |
+| `:inversion` | relevant steady state, known exactly | the given state, known exactly |
+| [filter-free](#The-filter-free-likelihood) | relevant steady state, known exactly | the given state, known exactly |
+
+A `Vector` contains the levels of all variables. A `Vector` of `Vector`s contains deviations from the non-stochastic steady state, with one `Vector` for each component of a pruned solution. Levels change only the first order component of a pruned solution, and the other components keep their default.
+
+In the likelihood, `initial_state` is the positional argument after the parameter values. The likelihood is differentiable with respect to it (except for the particle filters), so the initial state can also be estimated:
+
+```julia
+# state before the sample: the steady state, with capital 10 % below it
+initial_state = collect(get_irf(model, shocks = :none, variables = :all, periods = 1, levels = true)[:, 1, 1])
+initial_state[get_variables(model) .== "k"] .*= 0.9
+
+get_loglikelihood(model, data, parameters, initial_state)
+```
+
+The functions which return or plot estimates take it as keyword argument, for example `get_estimated_variables(model, data, initial_state = initial_state)`. In the shock decomposition, its effect is part of the initial values. See the section on the [initial state of model estimates](plot_model_estimates.md#Initial-state) for an example.
 
 ### How the two interact
 
@@ -1174,6 +1200,45 @@ Cost, on the RBC test model with seven parameters:
 
 Reverse mode is therefore the default choice, and the gap widens with every parameter added.
 Forward mode remains available and is a useful independent check.
+
+## Break points
+
+The parameters can change at given periods of the sample. For the likelihood, provide a `Matrix` with the parameter values of one regime per column, and the periods (columns of the data) in which a new regime starts:
+
+```julia
+# regime 1 until period 39, regime 2 from period 40 onwards
+get_loglikelihood(model, data, hcat(parameters_1, parameters_2); break_points = [40])
+```
+
+The entries of `break_points` can also be dates or other labels of the periods in the data, e.g. `break_points = [Date(2008, 7, 1)]`. With a date, the new regime starts in the first period of the data at or after the date.
+
+Both sets of parameters can be estimated, because the function is differentiable with respect to all entries of the matrix (`ForwardDiff`, `Zygote`, `Mooncake`, and `Enzyme`). To estimate parameters which change and keep the others constant, build the matrix from the estimated parameters:
+
+```julia
+Turing.@model function break_point_model(prior_distributions, data, model, changing_parameters)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    after_break ~ Turing.product_distribution(prior_distributions[changing_parameters])
+
+    parameters_after_break = copy(parameters)
+    parameters_after_break[changing_parameters] = after_break
+
+    Turing.@addlogprob! get_loglikelihood(model, data, hcat(parameters, parameters_after_break), break_points = [40])
+end
+```
+
+The [estimation tutorial](tutorials/estimation.md#Parameters-that-change-over-time) contains a complete example.
+
+At a break point the steady state and the solution of the model change, and the state variables carry over their level. Agents do not anticipate the change. The Kalman filter shifts the mean of the state by the change of the steady state and keeps its covariance. The inversion filter and the particle filters shift their states in the same way; with pruning, only the first order component shifts. The state of the quadratic and cubic Kalman filters also contains products of the states, which are affine in the state before the shift, so the shift is exact there as well.
+
+Break points are available for all filters, and all of them are differentiable except for the particle filters. The [filter-free likelihood](#The-filter-free-likelihood) takes break points in the same way, with the given shocks and the standard deviation of the measurement error after the matrix of parameter values:
+
+```julia
+get_loglikelihood(model, data, hcat(parameters_1, parameters_2), shocks, measurement_error_std; break_points = [40])
+```
+
+Both versions of the likelihood take [`initial_state`](#The-initial-state) as last positional argument, in the same way as without break points. Deviations are relative to the steady state of the first regime.
+
+The estimates of variables and shocks, and the shock decomposition, take break points in the `parameters` argument (see the section on [break points of model estimates](plot_model_estimates.md#Break-points)).
 
 ## The filter-free likelihood
 

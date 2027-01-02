@@ -38,6 +38,51 @@ plot_irf(RBC,
         # save_plots_name = :readme_irf
         )
 
+## Break points
+plot_irf(RBC, 
+        parameters = Dict(5 => :β => 0.96), 
+        shocks = :none, 
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :break_point_transition
+        )
+
+break_points = Dict(5 => :β => 0.96, 30 => (:β => 0.95, :std_z => 0.02))
+
+Random.seed!(3)
+sim_data = simulate(RBC, parameters = break_points)([:q],:,:simulate)
+
+plot_model_estimates(RBC, 
+        sim_data, 
+        parameters = break_points, 
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :estimates_break_points
+        )
+
+estimated_shocks = get_estimated_shocks(RBC, sim_data, parameters = break_points)
+
+plot_model_estimates(RBC, sim_data, parameters = break_points)
+
+plot_model_estimates!(RBC, sim_data, estimated_shocks,
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :estimates_break_points_counterfactual
+)
+
+plot_conditional_forecast(RBC, 
+        KeyedArray([0.05 0.05], Variables = [:q], Periods = 1:2), 
+        parameters = Dict(5 => :β => 0.96), 
+        conditions_in_levels = false, 
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :cnd_fcst_break_points
+        )
+
 ## OBC
 @model Gali_2015_chapter_3_obc begin
     W_real[0] = C[0] ^ σ * N[0] ^ φ
@@ -191,6 +236,16 @@ plot_irf(Gali_2015_chapter_3_obc,
 
 
 # ![Shock_series_elb](../assets/Gali_2015_chapter_3_obc__shock_matrix__1.png)
+
+plot_irf(Gali_2015_chapter_3_obc, 
+        shocks = sks, 
+        parameters = Dict(10 => :R̄ => 0.99), 
+        periods = 10, 
+        save_plots = true, 
+        save_plots_path = "./docs/src/assets", 
+        save_plots_format = :png, 
+        save_plots_name = :obc_irf_break_point
+        )
 
 @model borrowing_constraint begin
     Y[0] + B[0] = C[0] + R * B[-1]
@@ -552,6 +607,10 @@ plot_irf!(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.95, shocks = :eps
 plot_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99, shocks = :eps_a)
 plot_irf!(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.95, shocks = :eps_a)
 plot_irf!(Gali_2015_chapter_3_nonlinear, parameters = (:β => 0.97, :τ => 0.5), shocks = :eps_a, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :multi_params_irf)
+
+# Break points
+plot_irf(Gali_2015_chapter_3_nonlinear, parameters = (:β => 0.99, :τ => 0), shocks = :eps_a)
+plot_irf(Gali_2015_chapter_3_nonlinear, parameters = Dict(10 => :β => 0.97), shocks = :eps_a, save_plots = true, save_plots_path = "./docs/src/assets", save_plots_format = :png, save_plots_name = :break_point_irf)
 
 plot_irf(Gali_2015_chapter_3_nonlinear, parameters = [:β => 0.98, :τ => 0.25], shocks = :eps_a)
 
@@ -2034,6 +2093,13 @@ plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
                          conditions_ka,
                          parameters = :β => 0.95,
                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_beta_95)
+
+# Break points
+get_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99)
+plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
+                          conditions_ka,
+                          parameters = Dict(10 => :β => 0.97),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :cnd_fcst_break_point)
                          
 
 plot_conditional_forecast(Gali_2015_chapter_3_nonlinear,
@@ -2467,6 +2533,21 @@ plot_model_estimates(Gali_2015_chapter_3_nonlinear, noisy_data, shock_path, 0.00
                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_filter_free)
 
 
+## Initial state
+
+init_state = get_irf(Gali_2015_chapter_3_nonlinear, shocks = :none, variables = :all, periods = 1, levels = true)
+init_state(:A,:,:) .= 0.9
+
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, initial_state = vec(init_state))([:Y],:,:simulate)
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data)
+
+plot_model_estimates!(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_init_state)
+
+plot_model_estimates(Gali_2015_chapter_3_nonlinear, sim_data, initial_state = vec(init_state),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_init_state_decomposition)
+
+
 ## Presample periods
 
 sim_data = simulate(Gali_2015_chapter_3_nonlinear)([:Y],:,:simulate)
@@ -2744,6 +2825,14 @@ plot_model_estimates!(Gali_2015_chapter_3_nonlinear,
 #                      parameters = param_vals,
 #                          save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_multi_params_3)
 
+
+# Break points
+get_irf(Gali_2015_chapter_3_nonlinear, parameters = :β => 0.99)
+sim_data = simulate(Gali_2015_chapter_3_nonlinear, parameters = Dict(20 => :β => 0.985))([:Y],:,:simulate)
+plot_model_estimates(Gali_2015_chapter_3_nonlinear,
+                     sim_data,
+                     parameters = Dict(20 => :β => 0.985),
+                         save_plots = true, save_plots_format = :png, save_plots_path = "./docs/src/assets", save_plots_name = :estimates_break_point)
 
 ## Plot Labels
 
@@ -3172,6 +3261,37 @@ plot_model_estimates(FS2000, data,
                         save_plots_format = :png, 
                         save_plots_path = "./docs/src/assets", 
                         save_plots_name = :estimation_tutorial)
+
+# Parameters that change over time
+changing_parameters = indexin(["z_e_a", "z_e_m"], get_parameters(FS2000))
+
+Turing.@model function FS2000_break_point_function(prior_distributions, data, m, break_points, changing_parameters)
+    parameters ~ Turing.product_distribution(prior_distributions)
+    after_break ~ Turing.product_distribution(prior_distributions[changing_parameters])
+
+    parameters_after_break = copy(parameters)
+    parameters_after_break[changing_parameters] = after_break
+
+    Turing.@addlogprob! get_loglikelihood(m, data, hcat(parameters, parameters_after_break), break_points = break_points)
+end
+
+FS2000_break_point = FS2000_break_point_function(prior_distributions, data, FS2000, [100], changing_parameters)
+
+initial_parameters = (; parameters = FS2000.parameter_values, after_break = FS2000.parameter_values[changing_parameters])
+
+chain_break_point = sample(FS2000_break_point, NUTS(), 1000, progress = false, initial_params = Turing.InitFromParams(initial_parameters))
+
+mean_values = collect(values(mean(chain_break_point); parameters_only = true))
+mean_parameters = mean_values[eachindex(FS2000.parameter_values)]
+mean_after_break = mean_values[length(FS2000.parameter_values)+1:end]
+
+plot_model_estimates(FS2000, data, 
+                        parameters = Dict(0 => get_parameters(FS2000) .=> mean_parameters, 
+                                        100 => ["z_e_a", "z_e_m"] .=> mean_after_break),
+                        save_plots = true, 
+                        save_plots_format = :png, 
+                        save_plots_path = "./docs/src/assets", 
+                        save_plots_name = :estimates_break_point)
 
 
 ## RBC tutorial

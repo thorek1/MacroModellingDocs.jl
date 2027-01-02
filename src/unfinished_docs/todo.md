@@ -48,7 +48,7 @@
 - [ ] implement get_conditional_variance_decomposition for higher order
 - [ ] improve model writing related errors. dont throw errors right away but collect them
 - [ ] moments related functions: fix return types and implement early returns on errors for 
-- [ ] ss transition by entering new parameters at given periods
+- [x] ss transition by entering new parameters at given periods
 - [ ] implement forwarddiff for find_shocks
 - [ ] redo inversion filter 1st order rrule based on the higher order ones. the accumulated matmul might not be necessary at all
 - [ ] inversion filter: use subset of observables and states when propagating states (see kalman filter)
