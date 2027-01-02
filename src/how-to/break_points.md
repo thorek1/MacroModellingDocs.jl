@@ -101,7 +101,7 @@ plot_model_estimates(RBC, sim_data, parameters = break_points)
 
 ![RBC model estimates with break points](../assets/estimates_break_points__RBC__1.png)
 
-The shock decomposition has one more component: `Break points`. This is the path of the variables without shocks.
+The shock decomposition has one more component: `Break points`. This is the path of the variables without shocks. The bars start at the grey line, which is the steady state before the first break point. The black line shows the steady state in each period.
 
 If the periods of the data have dates as labels, the break points can be dates. The new values apply from the first period of the data at or after the date:
 
@@ -127,7 +127,7 @@ plot_model_estimates!(RBC, sim_data, estimated_shocks)
 
 ![RBC estimates with break points and counterfactual without them](../assets/estimates_break_points_counterfactual__RBC__1.png)
 
-The two paths are the same before period 5. The difference afterwards is the effect of the break points, given these shocks. In a comparison, the black line shows the steady state of the run with break points. With `parameters = break_points` in the second call the plot would reproduce the estimates of the first one.
+The two paths are the same before period 5. The difference afterwards is the effect of the break points, given these shocks. Where the steady states of the runs in a comparison differ because of break points, each run has its steady state as a dash-dotted line in its colour. With `parameters = break_points` in the second call the plot would reproduce the estimates of the first one.
 
 ## Conditional forecasts
 
