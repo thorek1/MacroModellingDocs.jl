@@ -127,7 +127,7 @@ plot_model_estimates!(RBC, sim_data, estimated_shocks)
 
 ![RBC estimates with break points and counterfactual without them](../assets/estimates_break_points_counterfactual__RBC__1.png)
 
-The two paths are the same before period 5. The difference afterwards is the effect of the break points, given these shocks. With `parameters = break_points` in the second call the plot would reproduce the estimates of the first one.
+The two paths are the same before period 5. The difference afterwards is the effect of the break points, given these shocks. In a comparison, the black line shows the steady state of the run with break points. With `parameters = break_points` in the second call the plot would reproduce the estimates of the first one.
 
 ## Conditional forecasts
 
