@@ -101,7 +101,7 @@ plot_model_estimates(RBC, sim_data, parameters = break_points)
 
 ![RBC model estimates with break points](../assets/estimates_break_points__RBC__1.png)
 
-The shock decomposition has one more component: `Break points`. This is the path of the variables without shocks. The bars start at the grey line, which is the steady state before the first break point. The black line shows the steady state in each period.
+The shock decomposition has one more component: `Break points`. This is the path of the variables without shocks. The black line shows the steady state in each period, and the bars start on this line. The `Break points` bar is thus the distance between the path without shocks and the steady state of the period. The values of `get_shock_decomposition` are all relative to the steady state before the first break point.
 
 If the periods of the data have dates as labels, the break points can be dates. The new values apply from the first period of the data at or after the date:
 
