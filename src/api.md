@@ -8,6 +8,7 @@ This page lists all functions of the package with all their options. The table b
 | Get the steady state | [`get_steady_state`](@ref) |
 | Get the linear (or higher order) solution | [`get_solution`](@ref) |
 | Impulse response functions | [`get_irf`](@ref), [`plot_irf`](@ref) |
+| How far a solution is from solving the model equations | [`get_solution_error`](@ref), [`plot_solution_error`](@ref) |
 | Simulate the model | [`simulate`](@ref), [`plot_simulations`](@ref) |
 | Standard deviation, correlation, and other moments | [`get_moments`](@ref), [`get_standard_deviation`](@ref), [`get_correlation`](@ref), [`get_autocorrelation`](@ref) |
 | Which shock drives which variable | [`get_variance_decomposition`](@ref), [`get_conditional_variance_decomposition`](@ref) |
